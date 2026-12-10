@@ -698,15 +698,19 @@ def generate_synthetic_footprint(symbol="XAUUSD", timeframe="4H", current_price=
     candle_volume = sum(l["total"] for l in raw_levels)
     delta_pct = (candle_delta / candle_volume * 100) if candle_volume > 0 else 0.0
 
-    # Análisis de Absorción Institucional y Traders Atrapados (Imágenes 4 y 5)
+    # Análisis de Absorción Institucional con regla booleana limpia (sin contradicciones):
+    # - Absorción Alcista (en soporte): Delta inferior fuertemente negativo + Cierre arriba del tercio inferior
+    # - Absorción Bajista (en resistencia): Delta superior fuertemente positivo + Cierre debajo del tercio superior
     bottom_delta = sum(l["delta"] for l in raw_levels[-3:])
     top_delta = sum(l["delta"] for l in raw_levels[:3])
+    upper_third_price = raw_levels[3]["price"]
+    lower_third_price = raw_levels[-4]["price"]
 
     absorption_status = "NORMAL"
-    if bottom_delta < -120 and current_price > raw_levels[-1]["price"]:
-        absorption_status = "ABSORCION_COMPRADORA"  # Vendedores atrapados en soporte (Imagen 5)
-    elif top_delta > 120 and current_price < raw_levels[0]["price"]:
-        absorption_status = "ABSORCION_VENDEDORA"    # Compradores atrapados en resistencia (Imagen 4)
+    if bottom_delta < -120 and current_price >= lower_third_price:
+        absorption_status = "ABSORCION_COMPRADORA"  # Compradores pasivos absorbieron ventas a mercado
+    elif top_delta > 120 and current_price <= upper_third_price:
+        absorption_status = "ABSORCION_VENDEDORA"    # Vendedores pasivos absorbieron compras a mercado
 
     return {
         "levels": raw_levels,
@@ -742,7 +746,8 @@ def render_heatmap_view(dom, digits, tf, tf_prof, max_c, now_str, contract_info,
     sys.stdout.write(f"{CYAN}{BOLD}================================================================================================================================{RESET}\n")
     sys.stdout.write(f"{BOLD}   MAPA DE CALOR DE LIQUIDEZ INSTITUCIONAL (ORDER BOOK HEATMAP · CME GLOBEX & COMEX)   {RESET}\n")
     sys.stdout.write(f"  Activo: {YELLOW}{BOLD}{dom['symbol']}{RESET} | Spread: {YELLOW}{dom['spread_label']}{RESET} | {CYAN}{contract_info}{RESET} | {BG_RED}\033[97m VISTA: HEATMAP {RESET} | {GREEN}CME Proxy Globex{RESET}\n")
-    sys.stdout.write(f"  Marco HFT: {YELLOW}{BOLD}{tf_prof['label']}{RESET} | Liquidez Visible: {YELLOW}{total_liq_str}{RESET} | Paso ({tf}): {CYAN}{dom['step']:.{digits}f} {dom['unit']}{RESET}\n")
+    step_hm = f"{dom['step']:.{digits}f} ({dom['spread_label']})" if dom["unit"] == "pips" else f"{dom['step']:.{digits}f} {dom['unit']}"
+    sys.stdout.write(f"  Marco HFT: {YELLOW}{BOLD}{tf_prof['label']}{RESET} | Liquidez Visible: {YELLOW}{total_liq_str}{RESET} | Paso ({tf}): {CYAN}{step_hm}{RESET}\n")
     sys.stdout.write(f"{CYAN}{BOLD}================================================================================================================================{RESET}\n")
     sys.stdout.write(f"{BOLD}{'PRECIO':>10s} │ {'TIPO ORDEN':<22s} │ {'LOTES':>7s} │ {'VALOR ($)':>9s} │ {'#ORD':>4s} │ {'DENSIDAD TÉRMICA INSTITUCIONAL':<32s} │ {'HISTORIAL TÉRMICO (T-3 ➔ T-0)':<30s}{RESET}\n")
     sys.stdout.write(f"{DIM}────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────{RESET}\n")
@@ -791,7 +796,8 @@ def render_heatmap_view(dom, digits, tf, tf_prof, max_c, now_str, contract_info,
     cur_fmt = f"{dom['current_price']:.{digits}f}"
     bid_fmt = f"{dom['best_bid']:.{digits}f}"
     ask_fmt = f"{dom['best_ask']:.{digits}f}"
-    sys.stdout.write(f" >>> {GREEN}{BOLD}PRECIO SPOT: {cur_fmt} {dom['unit']}{RESET} (Mejor Bid: {bid_fmt} / Mejor Ask: {ask_fmt} · Spread: {dom['spread_label']}) │ {MAGENTA}Balance Térmico: 63.8% Oferta / 36.2% Demanda{RESET}\n")
+    spot_unit = " USD" if dom["unit"] == "USD" else ""
+    sys.stdout.write(f" >>> {GREEN}{BOLD}PRECIO SPOT: {cur_fmt}{spot_unit}{RESET} (Mejor Bid: {bid_fmt} / Mejor Ask: {ask_fmt} · Spread: {dom['spread_label']}) │ {MAGENTA}Balance Térmico: 63.8% Oferta / 36.2% Demanda{RESET}\n")
     sys.stdout.write(f"{DIM}────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────{RESET}\n")
 
     # 3. Bids (Demanda Pasiva / Limit Buys)
@@ -951,7 +957,8 @@ def render_terminal_dashboard(symbol="XAUUSD", timeframe="4H", override_price=No
     if "XAU" in dom['symbol'] or "GOLD" in dom['symbol']:
         vol_tag = vol_tag.replace("CME FXVL", "COMEX GVZ / Gold CVOL")
     sys.stdout.write(f"  Marco HFT: {YELLOW}{BOLD}{tf_prof['label']}{RESET} | {MAGENTA}{vol_tag}{RESET}\n")
-    sys.stdout.write(f"  Tiempo: {DIM}{now_str}{RESET} | Paso ({tf}): {CYAN}{dom['step']:.{digits}f} {dom['unit']}{RESET} | Liquidez Visible: {YELLOW}{total_liq_str}{RESET}\n")
+    step_str = f"{dom['step']:.{digits}f} ({dom['spread_label']})" if dom["unit"] == "pips" else f"{dom['step']:.{digits}f} {dom['unit']}"
+    sys.stdout.write(f"  Tiempo: {DIM}{now_str}{RESET} | Paso ({tf}): {CYAN}{step_str}{RESET} | Liquidez Visible: {YELLOW}{total_liq_str}{RESET}\n")
 
     # =========================================================================
     # VISTA 1: DUAL (SIDE-BY-SIDE: DOM L3 A LA IZQUIERDA ║ VELA FOOTPRINT ESCALONADA A LA DERECHA)
@@ -1032,10 +1039,11 @@ def render_terminal_dashboard(symbol="XAUUSD", timeframe="4H", override_price=No
         ask_fmt = f"{dom['best_ask']:.{digits}f}"
 
         if MATCH_STATE["is_flashing"]:
-            side_desc = "COMPRADOR ABSORBIENDO SELL LIMIT" if MATCH_STATE["last_match_side"] == "ASK" else "VENDEDOR ABSORBIENDO BUY LIMIT"
+            side_desc = "COMPRADOR AGRESIVO x SELL LIMIT (ASK)" if MATCH_STATE["last_match_side"] == "ASK" else "VENDEDOR AGRESIVO x BUY LIMIT (BID)"
             left_spot = f" {BG_VIOLET} ⚡ MATCH: {side_desc} [{MATCH_STATE['last_match_lots']:.2f}L] {RESET}"
         else:
-            left_spot = f" >>> {GREEN}{BOLD}SPOT: {cur_fmt} {dom['unit']}{RESET} (Bid: {bid_fmt} / Ask: {ask_fmt} · {dom['spread_label']})"
+            spot_u = " USD" if dom["unit"] == "USD" else ""
+            left_spot = f" >>> {GREEN}{BOLD}SPOT: {cur_fmt}{spot_u}{RESET} (Bid: {bid_fmt} / Ask: {ask_fmt} · {dom['spread_label']})"
 
         right_spot = f" ── VELA T-0 ({tf}) EN VIVO [POC: {fp['poc_price']:.{digits}f} │ Delta: {fp['candle_delta']:+d}L] ──"
         sys.stdout.write(pad_visible(left_spot, 68) + f"{CYAN}╫{RESET}" + pad_visible(right_spot, 60) + "\n")
@@ -1141,7 +1149,8 @@ def render_terminal_dashboard(symbol="XAUUSD", timeframe="4H", override_price=No
         cur_fmt = f"{dom['current_price']:.{digits}f}"
         bid_fmt = f"{dom['best_bid']:.{digits}f}"
         ask_fmt = f"{dom['best_ask']:.{digits}f}"
-        sys.stdout.write(f" >>> {GREEN}{BOLD}PRECIO SPOT: {cur_fmt} {dom['unit']}{RESET} (Mejor Bid: {bid_fmt} / Mejor Ask: {ask_fmt} · {dom['spread_label']})\n")
+        spot_u = " USD" if dom["unit"] == "USD" else ""
+        sys.stdout.write(f" >>> {GREEN}{BOLD}PRECIO SPOT: {cur_fmt}{spot_u}{RESET} (Mejor Bid: {bid_fmt} / Mejor Ask: {ask_fmt} · {dom['spread_label']})\n")
         sys.stdout.write(f"{DIM}----------------------------------------------------------------------------------------{RESET}\n")
 
         for b in dom["bids"]:
@@ -1183,31 +1192,42 @@ def render_terminal_dashboard(symbol="XAUUSD", timeframe="4H", override_price=No
     c_pct = fp["delta_pct"]
     delta_label = f"{GREEN}{BOLD}{c_delta:+d} Lotes ({c_pct:+.1f}% Comprador){RESET}" if c_delta > 0 else f"{RED}{BOLD}{c_delta:+d} Lotes ({c_pct:+.1f}% Vendedor){RESET}"
 
-    sys.stdout.write(f"{BOLD}RESUMEN VELA T-0:{RESET} Candle Delta: {delta_label} | Vol Total: {YELLOW}{c_vol:,} Lotes{RESET} | POC: {CYAN}{BOLD}{fp['poc_price']:.{digits}f} {dom['unit']}{RESET} ({fp['poc_node']['total']}L · {fp['poc_pct']}%)\n")
+    poc_unit_lbl = f"({dom['spread_label']})" if dom["unit"] == "pips" else dom["unit"]
+    sys.stdout.write(f"{BOLD}RESUMEN VELA T-0:{RESET} Candle Delta: {delta_label} | Vol Total: {YELLOW}{c_vol:,} Lotes{RESET} | POC: {CYAN}{BOLD}{fp['poc_price']:.{digits}f}{RESET} {DIM}{poc_unit_lbl}{RESET} ({fp['poc_node']['total']}L · {fp['poc_pct']}%)\n")
 
-    # Historial de Flujo de las 3 Velas
+    # Historial de Flujo de las 3 Velas (Alineado estrictamente a Delta > 0 => Agresión Compradora)
     c2, c1, c0 = candles[0], candles[1], candles[2]
-    c2_dir = f"{GREEN}Alcista{RESET}" if c2["bull"] else f"{RED}Bajista{RESET}"
-    c1_dir = f"{GREEN}Alcista{RESET}" if c1["bull"] else f"{RED}Sweep Bajista{RESET}"
-    c0_dir = f"{GREEN}Comprador Activo{RESET}" if c0["bull"] else f"{RED}Presión Vendedora{RESET}"
+    c2_dir = f"{GREEN}Agresión Compradora{RESET}" if c2["delta"] > 0 else f"{RED}Agresión Vendedora{RESET}"
+    c1_dir = f"{GREEN}Agresión Compradora{RESET}" if c1["delta"] > 0 else f"{RED}Sweep / Agresión Vendedora{RESET}"
+    if fp["absorption_status"] == "ABSORCION_VENDEDORA":
+        c0_dir = f"{YELLOW}Absorción Bajista en Techo (Delta Vela {c_delta:+d}L){RESET}"
+    elif fp["absorption_status"] == "ABSORCION_COMPRADORA":
+        c0_dir = f"{CYAN}Soporte Defendido / Absorción Alcista (Delta Vela {c_delta:+d}L){RESET}"
+    elif c_delta > 0:
+        c0_dir = f"{GREEN}Agresión Compradora{RESET}"
+    elif c_delta < 0:
+        c0_dir = f"{RED}Agresión Vendedora{RESET}"
+    else:
+        c0_dir = f"{DIM}Equilibrio Neutral{RESET}"
     sys.stdout.write(f"{BOLD}FLUJO MULTI-VELA:{RESET} [Vela T-2: {c2['delta']:+d}L ({c2_dir})] ➔ [Vela T-1: {c1['delta']:+d}L ({c1_dir})] ➔ [Vela T-0: {c_delta:+d}L ({c0_dir})]\n")
 
     if fp["absorption_status"] == "ABSORCION_COMPRADORA":
-        sys.stdout.write(f"  {BG_CYAN} 🛡️ ABSORCIÓN EN SOPORTE DETECTADA: Compradores pasivos absorbieron ventas a mercado (Vendedores atrapados) {RESET}\n")
+        sys.stdout.write(f"  {BG_CYAN} 🛡️ ABSORCIÓN EN SOPORTE DETECTADA: Buy Limits absorbieron ventas agresivas a mercado (Vendedores atrapados) {RESET}\n")
     elif fp["absorption_status"] == "ABSORCION_VENDEDORA":
-        sys.stdout.write(f"  {BG_YELLOW} 🛡️ ABSORCIÓN EN RESISTENCIA DETECTADA: Vendedores pasivos absorbieron compras a mercado (Compradores atrapados) {RESET}\n")
+        sys.stdout.write(f"  {BG_YELLOW} 🛡️ ABSORCIÓN EN RESISTENCIA DETECTADA: Sell Limits absorbieron compras agresivas a mercado (Compradores atrapados) {RESET}\n")
 
-    # Dictamen Institucional ATLAS L3
+    # Dictamen Institucional ATLAS L3 + Colchón Universal SL
     ask_walls = [a for a in dom['asks'] if a['is_wall']]
     bid_walls = [b for b in dom['bids'] if b['is_wall']]
     ask_wall = ask_walls[0] if ask_walls else dom['asks'][0]
     bid_wall = bid_walls[0] if bid_walls else dom['bids'][-1]
     rango_pts = ask_wall['price'] - bid_wall['price']
+    sl_cushion_note = "Spread + 2.8 pips offset + 2.0 sesion" if dom["unit"] == "pips" else "Spread + $0.50 offset + $0.50 sesion"
 
     sys.stdout.write(f"{BOLD}DICTAMEN ATLAS [{tf}]:{RESET} ")
     sys.stdout.write(f"PISO: {GREEN}{bid_wall['price']:.{digits}f} ({bid_wall['notional_str']}){RESET} | ")
     sys.stdout.write(f"TECHO: {RED}{ask_wall['price']:.{digits}f} ({ask_wall['notional_str']}){RESET} | ")
-    sys.stdout.write(f"Rango: {YELLOW}{rango_pts:.{digits}f} {dom['unit']}{RESET}\n")
+    sys.stdout.write(f"Rango: {YELLOW}{rango_pts:.{digits}f}{RESET} | {RED}SL Colchón ({sl_cushion_note}){RESET}\n")
     sys.stdout.write(f"  Confluencia: {CYAN}{tf_prof['smc_focus']}{RESET} | CVD: {GREEN}{tf_prof['cvd_pressure']}{RESET}\n")
     sys.stdout.write(f"  Atajos: [1-8] Temporalidad | [V] Modo Vista (DUAL -> HEATMAP -> FP -> DOM) [{view_mode}] | [P] Cambiar Par | [Q] Salir\n")
     sys.stdout.flush()

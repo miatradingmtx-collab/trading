@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATLAS Quantitative Monitor · DOM L3 + X-Ray Footprint + Time & Sales</title>
+<style>
+  :root {
+    --bg-main: #0B0E14;
+    --bg-panel: #111622;
+    --bg-card: #161C2C;
+    --bg-hover: #1D253A;
+    --border: #1E293B;
+    --border-bright: #334155;
+    --text-primary: #F1F5F9;
+    --text-muted: #94A3B8;
+    --text-dim: #64748B;
+    --cyan: #00E5FF;
+    --cyan-dim: rgba(0, 229, 255, 0.14);
+    --green: #00E68A;
+    --green-dim: rgba(0, 230, 138, 0.16);
+    --red: #FF3B5C;
+    --red-dim: rgba(255, 59, 92, 0.16);
+    --amber: #F59E0B;
+    --amber-dim: rgba(245, 158, 11, 0.16);
+    --violet: #A855F7;
+    --violet-dim: rgba(168, 85, 247, 0.20);
+    --blue-alert: #38BDF8;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.35;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: #0D121B;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pulse-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+    animation: pulseGlow 1.6s infinite;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+  .brand-title {
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: #fff;
+  }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .badge-cyan { background: var(--cyan-dim); color: var(--cyan); border-color: rgba(0,229,255,0.35); }
+  .badge-green { background: var(--green-dim); color: var(--green); border-color: rgba(0,230,138,0.35); }
+  .badge-amber { background: var(--amber-dim); color: var(--amber); border-color: rgba(245,158,11,0.4); }
+  .badge-red { background: var(--red-dim); color: var(--red); border-color: rgba(255,59,92,0.4); }
+  .badge-violet { background: var(--violet-dim); color: #D8B4FE; border-color: rgba(168,85,247,0.45); }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .mode-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-bright);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mode-btn:hover { background: var(--bg-hover); border-color: var(--cyan); }
+  .mode-btn.active { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); font-weight: 700; }
+  .mode-btn.active-amber { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); font-weight: 700; }
+  .mode-btn.active-green { background: var(--green-dim); border-color: var(--green); color: var(--green); font-weight: 700; }
+
+  /* Calibration Bar */
+  .calib-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 14px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .calib-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pair-pills {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg-main);
+    padding: 3px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .pair-pill {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .pair-pill:hover { color: #fff; background: var(--bg-card); }
+  .pair-pill.active {
+    background: #1B2436;
+    color: #fff;
+    border-color: var(--cyan);
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.2);
+  }
+  .pair-sbx { font-size: 8.5px; color: var(--amber); border: 1px solid rgba(245,158,11,0.5); padding: 0 3px; border-radius: 3px; }
+
+  .pill-box {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 3px 7px;
+    border-radius: 6px;
+  }
+  .pill-label {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+    font-weight: 700;
+    margin-right: 3px;
+  }
+  .mini-pill {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .mini-pill:hover { color: #fff; background: var(--bg-hover); }
+  .mini-pill.active {
+    background: rgba(0, 229, 255, 0.18);
+    border-color: var(--cyan);
+    color: var(--cyan);
+    font-weight: 700;
+  }
+
+  .sl-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #171D2D;
+    border: 1px solid rgba(255, 59, 92, 0.35);
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+  }
+  .sl-input {
+    width: 46px;
+    background: var(--bg-main);
+    border: 1px solid var(--border-bright);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    text-align: center;
+  }
+  .sl-select {
+    background: var(--bg-main);
+    border: 1px solid var(--border-bright);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 2px 4px;
+    border-radius: 3px;
+  }
+
+  /* Main 3-Panel Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(340px, 1.08fr) minmax(420px, 1.45fr) minmax(300px, 0.95fr);
+    gap: 8px;
+    padding: 8px 12px;
+    height: calc(100vh - 178px);
+    min-height: 530px;
+  }
+  .main-grid.mode-heatmap,
+  .main-grid.mode-dom,
+  .main-grid.mode-footprint {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    background: #141A29;
+    border-bottom: 1px solid var(--border);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+  }
+  .panel-body::-webkit-scrollbar { width: 5px; }
+  .panel-body::-webkit-scrollbar-thumb { background: #2A354D; border-radius: 3px; }
+
+  /* DOM Table (CSS Grid - Zero ASCII misalignment) */
+  .dom-head, .dom-row {
+    display: grid;
+    grid-template-columns: 78px 66px 72px 66px 40px 1fr;
+    align-items: center;
+    padding: 0 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    border-bottom: 1px solid rgba(30, 41, 59, 0.55);
+  }
+  .dom-head {
+    height: 24px;
+    background: #0F1420;
+    color: var(--text-dim);
+    font-size: 9.5px;
+    font-weight: 700;
+    position: sticky;
+    top: 0;
+    z-index: 4;
+  }
+  .dom-row {
+    height: 24px;
+    position: relative;
+    transition: background 0.12s ease;
+  }
+  .dom-row:hover { background: rgba(255, 255, 255, 0.04); }
+  .dom-row.ask-row .c-price { color: var(--red); font-weight: 600; }
+  .dom-row.bid-row .c-price { color: var(--green); font-weight: 600; }
+  .dom-row.match-flash { background: rgba(168, 85, 247, 0.24) !important; box-shadow: inset 0 0 0 1px var(--violet); }
+  .dom-row.sl-row { border-top: 2px dashed var(--red); }
+
+  .sl-tag-inline {
+    position: absolute;
+    right: 6px;
+    top: -9px;
+    background: #450A15;
+    color: #FDA4AF;
+    border: 1px solid var(--red);
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 3px;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .c-num { text-align: right; padding-right: 6px; font-variant-numeric: tabular-nums; }
+  .c-center { text-align: center; }
+  .c-depth {
+    position: relative;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: rgba(11, 14, 20, 0.55);
+  }
+  .depth-bar {
+    position: absolute;
+    top: 1px; bottom: 1px; left: 0;
+    opacity: 0.34;
+    border-radius: 2px;
+    transition: width 0.2s ease;
+  }
+  .depth-bar.ask { background: var(--red); }
+  .depth-bar.bid { background: var(--green); }
+  .depth-tag {
+    position: relative;
+    z-index: 2;
+    font-size: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .spot-divider {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 10px;
+    background: linear-gradient(90deg, rgba(0,229,255,0.14), rgba(17,22,34,0.95));
+    border-top: 1px solid rgba(0,229,255,0.45);
+    border-bottom: 1px solid rgba(0,229,255,0.45);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+
+  /* Center Canvas */
+  .canvas-wrap {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0B0F18;
+  }
+  #xrayCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+  .canvas-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(11, 14, 20, 0.94);
+    border: 1px solid var(--cyan);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+    display: none;
+    z-index: 10;
+    min-width: 195px;
+  }
+
+  /* Time & Sales Tape */
+  .ts-head, .ts-row {
+    display: grid;
+    grid-template-columns: 62px 72px 62px 1fr 34px;
+    align-items: center;
+    padding: 0 8px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    border-bottom: 1px solid rgba(30,41,59,0.5);
+  }
+  .ts-head {
+    height: 24px;
+    background: #0F1420;
+    color: var(--text-dim);
+    font-size: 9.5px;
+    font-weight: 700;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+  .ts-row { height: 22px; }
+  .ts-row.buy { color: var(--green); }
+  .ts-row.sell { color: var(--red); }
+  .ts-row.sweep-buy { background: rgba(0, 230, 138, 0.10); }
+  .ts-row.sweep-sell { background: rgba(255, 59, 92, 0.10); }
+
+  .side-pill {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  .side-buy { background: var(--green-dim); color: var(--green); }
+  .side-sell { background: var(--red-dim); color: var(--red); }
+  .side-sweep { background: #064E3B; color: #34D399; border: 1px solid #10B981; }
+  .side-block { background: #7F1D1D; color: #FCA5A5; border: 1px solid var(--red); }
+
+  .spoof-tray {
+    border-top: 1px solid var(--border);
+    background: #141114;
+    padding: 6px 9px;
+    max-height: 92px;
+    overflow-y: auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
+  .spoof-title {
+    color: var(--amber);
+    font-weight: 700;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .spoof-item { color: #FCD34D; font-size: 9.5px; margin-bottom: 2px; }
+
+  /* Heatmap Table View */
+  .heat-head, .heat-row {
+    display: grid;
+    grid-template-columns: 88px 180px 76px 86px 50px 210px 1fr;
+    align-items: center;
+    padding: 0 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    border-bottom: 1px solid rgba(30,41,59,0.55);
+    height: 27px;
+  }
+  .heat-head {
+    background: #0F1420;
+    color: var(--text-dim);
+    font-size: 10px;
+    font-weight: 700;
+    position: sticky;
+    top: 0;
+  }
+
+  /* Bottom Bar */
+  .bottom-bar {
+    display: grid;
+    grid-template-columns: 1.2fr 1.3fr;
+    gap: 8px;
+    padding: 0 12px 6px;
+  }
+  .bottom-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11px;
+  }
+  .alert-chip {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .footer-shortcuts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 14px 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .nav-links a {
+    color: var(--cyan);
+    text-decoration: none;
+    margin-left: 10px;
+    padding: 2px 6px;
+    border: 1px solid rgba(0,229,255,0.25);
+    border-radius: 4px;
+  }
+  .nav-links a:hover { background: var(--cyan-dim); }
+
+  @media (max-width: 1180px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+      height: auto;
+    }
+    .panel { min-height: 360px; }
+    .bottom-bar { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="pulse-dot"></div>
+      <span class="brand-title">ATLAS QUANTITATIVE MONITOR</span>
+      <span class="badge badge-cyan" id="feedSourceBadge">UPSTASH MT5 · 0ms</span>
+      <span class="badge badge-violet" id="contractHeaderBadge">CME 6E Euro FX (125k EUR)</span>
+      <span class="badge badge-amber" id="sandboxBadge" style="display:none;">SANDBOX SHADOW (0 ÓRDENES MT5)</span>
+    </div>
+    <div class="header-right">
+      <button class="mode-btn active" id="btnViewMode" onclick="cycleViewMode()">[V] Vista: TRIPLE</button>
+      <button class="mode-btn active-green" id="btnOrdMode" onclick="toggleOrdMode()">[O] Huellas #ORD + V0/V1: ON</button>
+      <button class="mode-btn active" id="btnPocMode" onclick="togglePocMode()">[D] POC Dinámico (λ+α): ON</button>
+      <button class="mode-btn" id="btnPause" onclick="togglePause()">[Space] LIVE</button>
+      <span>User: <strong style="color:#fff">Anto</strong></span>
+      <span id="liveClock">--:--:--</span>
+    </div>
+  </header>
+
+  <!-- CALIBRATION BAR -->
+  <section class="calib-bar">
+    <div class="calib-group">
+      <!-- Official 6 Canonical Pairs -->
+      <div class="pair-pills" id="pairPills"></div>
+
+      <!-- Spread -->
+      <span class="badge badge-amber" id="spreadBadge">SPREAD: 1.0 pips</span>
+
+      <!-- Tick Aggregation -->
+      <div class="pill-box">
+        <span class="pill-label">Tick Agg</span>
+        <div id="tickAggPills" style="display:flex;gap:3px;"></div>
+        <span id="stepLiteralBadge" style="font-family:var(--font-mono);font-size:10px;color:var(--cyan);margin-left:4px;">0.00010 (1.0 pip)</span>
+      </div>
+
+      <!-- Timeframe -->
+      <div class="pill-box">
+        <span class="pill-label">TF</span>
+        <div id="tfPills" style="display:flex;gap:3px;"></div>
+      </div>
+    </div>
+
+    <!-- Universal SL Buffer Calculator -->
+    <div class="sl-box">
+      <span style="color:#FDA4AF;font-weight:700;">SL BUFFER:</span>
+      <strong id="slTotalText" style="color:#fff;">5.5 pips</strong>
+      <span style="color:var(--text-dim);">|</span>
+      <label title="Desfase base del feed proxy/balanceador NY-Chicago-Londres">Offset:
+        <input class="sl-input" id="inputOffset" type="number" step="0.5" min="0" max="25" value="2.5" onchange="recomputeSlBuffer()">
+      </label>
+      <select class="sl-select" id="selectSession" onchange="recomputeSlBuffer()">
+        <option value="asia">Asia/Pre-LDN (x1.4)</option>
+        <option value="london" selected>Londres (x1.0)</option>
+        <option value="ny">NY Overlap (x1.2)</option>
+      </select>
+      <select class="sl-select" id="selectDirection" onchange="recomputeSlBuffer()">
+        <option value="LONG">LONG (SL bajo Piso)</option>
+        <option value="SHORT">SHORT (SL sobre Techo)</option>
+      </select>
+      <span id="slInvalidPriceText" style="color:var(--red);font-weight:700;">Zone: --</span>
+    </div>
+  </section>
+
+  <!-- MAIN VIEWPORT -->
+  <main class="main-grid" id="mainGrid">
+
+    <!-- PANEL 1: DOM LEVEL 3 (MBO) -->
+    <section class="panel" id="panelDom">
+      <div class="panel-header">
+        <span>DOM LEVEL 3 (MBO) · LIQUIDITY & AGGRESSION</span>
+        <span id="domMetaRight" style="font-family:var(--font-mono);color:var(--cyan);">V1 (Bid) / V0 (Ask)</span>
+      </div>
+      <div class="panel-body" id="domBody">
+        <div class="dom-head">
+          <div class="c-num">PRICE</div>
+          <div class="c-num">BID (V1)</div>
+          <div class="c-num">VALUE ($)</div>
+          <div class="c-num">ASK (V0)</div>
+          <div class="c-center">#ORD</div>
+          <div>DEPTH / PASSIVE STATE</div>
+        </div>
+        <div id="domRowsContainer"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: FOOTPRINT & X-RAY CANDLESTICK CHART -->
+    <section class="panel" id="panelFootprint">
+      <div class="panel-header">
+        <span id="fpHeaderTitle">FOOTPRINT & X-RAY CANDLESTICK CHART · 1H</span>
+        <span id="fpHeaderMetrics" style="font-family:var(--font-mono);color:var(--cyan);">POC_din: -- | POC_V0: -- | POC_V1: --</span>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="xrayCanvas"></canvas>
+        <div class="canvas-tooltip" id="canvasTooltip"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: TIME & SALES (T&S) TAPE -->
+    <section class="panel" id="panelTape">
+      <div class="panel-header">
+        <span>TIME & SALES (T&S) TAPE</span>
+        <div style="display:flex;gap:3px;">
+          <button class="mini-pill active" data-filter="0" onclick="setTapeFilter(0, this)">ALL</button>
+          <button class="mini-pill" data-filter="2" onclick="setTapeFilter(2, this)">&ge;2L</button>
+          <button class="mini-pill" data-filter="10" onclick="setTapeFilter(10, this)">&ge;10L</button>
+          <button class="mini-pill" data-filter="SWEEP" onclick="setTapeFilter('SWEEP', this)">SWEEP/BLK</button>
+        </div>
+      </div>
+      <div class="panel-body" id="tapeBody">
+        <div class="ts-head">
+          <div>TIME</div>
+          <div class="c-num">PRICE</div>
+          <div class="c-num">SIZE</div>
+          <div>SIDE / TAG</div>
+          <div class="c-center">#ORD</div>
+        </div>
+        <div id="tapeRowsContainer"></div>
+      </div>
+      <div class="spoof-tray">
+        <div class="spoof-title">
+          <span>⚠️ SPOOFING / PULLING ALERTS (LIMIT CANCELADAS SIN MATCH)</span>
+          <span id="spoofCountBadge" style="color:var(--text-dim);">0 eventos</span>
+        </div>
+        <div id="spoofAlertsList">
+          <div style="color:var(--text-dim);">Monitoreando cola pasiva del DOM vs cinta ejecutada...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BONUS PANEL: HEATMAP ($K / $M) -->
+    <section class="panel" id="panelHeatmap" style="display:none;">
+      <div class="panel-header">
+        <span>MAPA DE CALOR DE LIQUIDEZ INSTITUCIONAL ($K / $M · CME GLOBEX & COMEX)</span>
+        <span id="heatmapBalanceText" style="font-family:var(--font-mono);color:var(--cyan);">Balance Térmico: --</span>
+      </div>
+      <div class="panel-body" id="heatmapBody"></div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM TELEMETRY -->
+  <section class="bottom-bar">
+    <div class="bottom-card">
+      <div style="display:flex;align-items:center;gap:8px;overflow:hidden;">
+        <span class="alert-chip badge-cyan" id="absorptionBadge">DIAGNÓSTICO NEUTRAL</span>
+        <span id="absorptionDetail" style="color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          Esperando confirmación de cierre de vela y flujo Bid/Ask...
+        </span>
+      </div>
+      <span id="matchSummaryBadge" style="font-family:var(--font-mono);font-size:10px;color:#D8B4FE;white-space:nowrap;">Último Match: --</span>
+    </div>
+    <div class="bottom-card" style="font-family:var(--font-mono);">
+      <span>PISO: <strong id="statPiso" style="color:var(--green);">--</strong></span>
+      <span>TECHO: <strong id="statTecho" style="color:var(--red);">--</strong></span>
+      <span>RANGE: <strong id="statRange" style="color:var(--amber);">--</strong></span>
+      <span>CVD: <strong id="statCvd" style="color:var(--cyan);">--</strong></span>
+    </div>
+  </section>
+
+  <!-- FOOTER SHORTCUTS & RAILWAY LINKS -->
+  <footer class="footer-shortcuts">
+    <div>
+      Atajos: [1/2/3/4/8] Temporalidad · [V] Vista (TRIPLE / HEATMAP / DOM / FOOTPRINT) · [P] Par Oficial · [O] Modo #ORD · [D] POC Dinámico · [Space] Pausa
+    </div>
+    <div class="nav-links">
+      <a href="/dashboard">Dashboard Mia</a>
+      <a href="/brain">Red Neuronal 3D</a>
+      <a href="/mods">Modo Guerra</a>
+      <a href="/cme_tape">CME FX Tape+</a>
+    </div>
+  </footer>
+
+<script>
+// ============================================================================
+// CANONICAL PORTFOLIO & SPECIFICATIONS (STRICTLY 5 LIVE MT5 + 1 SANDBOX NZDCAD)
+// ============================================================================
+const OFFICIAL_PAIRS = ["EURUSD", "GBPUSD", "AUDUSD", "GBPJPY", "XAUUSD", "NZDCAD"];
+
+const PAIR_SPECS = {
+  EURUSD: { digits: 5, pipSize: 0.0001, unit: "pips", ticks: [1, 2, 5, 8], defaultTick: 2, contract: "CME 6E Euro FX Futures (125k EUR) & Proxy Globex", fallback: 1.10630, sandbox: false },
+  GBPUSD: { digits: 5, pipSize: 0.0001, unit: "pips", ticks: [1, 2, 5, 8], defaultTick: 2, contract: "CME 6B British Pound (62.5k GBP) & Proxy Globex", fallback: 1.32330, sandbox: false },
+  AUDUSD: { digits: 5, pipSize: 0.0001, unit: "pips", ticks: [1, 2, 5, 8], defaultTick: 2, contract: "CME 6A Australian Dollar (100k AUD) & Proxy Globex", fallback: 0.67920, sandbox: false },
+  GBPJPY: { digits: 3, pipSize: 0.01, unit: "pips", ticks: [1.5, 3.0, 6.0, 12.0], defaultTick: 3.0, contract: "CME 6B/6J Synthetic Cross G5 FX & Proxy Globex", fallback: 211.470, sandbox: false },
+  XAUUSD: { digits: 2, pipSize: 1.0, unit: "USD", ticks: [0.25, 0.50, 1.00, 2.00], defaultTick: 0.50, contract: "COMEX Gold Futures (GC · 100 oz) & Proxy Globex", fallback: 3898.60, sandbox: false },
+  NZDCAD: { digits: 5, pipSize: 0.0001, unit: "pips", ticks: [1, 2, 5, 8], defaultTick: 2, contract: "CME 6N/6C Sandbox Cross (Shadow Mode · 0 MT5)", fallback: 0.78970, sandbox: true }
+};
+
+const TIMEFRAMES = ["1H", "2H", "3H", "4H", "8H"];
+const VIEW_MODES = ["TRIPLE", "HEATMAP", "DOM", "FOOTPRINT"];
+
+const STATE = {
+  symbol: "EURUSD",
+  timeframe: "1H",
+  tickMult: 2,          // selected tick value in pips (or USD for XAUUSD)
+  viewMode: "TRIPLE",   // TRIPLE | HEATMAP | DOM | FOOTPRINT
+  showOrd: true,        // #ORD Huellas + V0/V1 vs Base Mode
+  dynamicPoc: true,     // Dynamic POC (decayed V0/V1 + alpha*I_mixto) vs Static POC
+  paused: false,
+  tapeFilter: 0,
+  direction: "LONG",
+  feedOffset: 2.5,
+  sessionMode: "london",
+  lastPayload: null,
+  liveAccumulators: {}, // Keyed by bin price: { v0, v1, n0, n1, lastTs }
+  prevDomResting: {},   // For Spoofing/Pulling detection
+  spoofAlerts: [],
+  tapeHistory: [],
+  activeDynamicPoc: null,
+  activeDynamicPocScore: 0,
+  hoverInfo: null,
+  candleBounds: []      // Hitboxes for canvas hover inspection
+};
+
+// ============================================================================
+// INIT UI CONTROLS
+// ============================================================================
+function initControls() {
+  const pairContainer = document.getElementById("pairPills");
+  pairContainer.innerHTML = "";
+  OFFICIAL_PAIRS.forEach(sym => {
+    const spec = PAIR_SPECS[sym];
+    const btn = document.createElement("button");
+    btn.className = "pair-pill" + (sym === STATE.symbol ? " active" : "");
+    btn.id = "pairBtn_" + sym;
+    btn.innerHTML = `<span>${sym}</span>${spec.sandbox ? '<span class="pair-sbx">SBX</span>' : '<span style="color:var(--green);font-size:9px;">●</span>'}`;
+    btn.onclick = () => selectPair(sym);
+    pairContainer.appendChild(btn);
+  });
+
+  const tfContainer = document.getElementById("tfPills");
+  tfContainer.innerHTML = "";
+  TIMEFRAMES.forEach(tf => {
+    const btn = document.createElement("button");
+    btn.className = "mini-pill" + (tf === STATE.timeframe ? " active" : "");
+    btn.id = "tfBtn_" + tf;
+    btn.textContent = tf;
+    btn.onclick = () => selectTimeframe(tf);
+    tfContainer.appendChild(btn);
+  });
+
+  renderTickAggPills();
+}
+
+function renderTickAggPills() {
+  const spec = PAIR_SPECS[STATE.symbol];
+  const container = document.getElementById("tickAggPills");
+  container.innerHTML = "";
+  spec.ticks.forEach(val => {
+    const btn = document.createElement("button");
+    btn.className = "mini-pill" + (val === STATE.tickMult ? " active" : "");
+    btn.textContent = spec.unit === "USD" ? `$${val.toFixed(2)}` : `${val} pip${val === 1 ? "" : "s"}`;
+    btn.onclick = () => {
+      STATE.tickMult = val;
+      STATE.liveAccumulators = {};
+      STATE.activeDynamicPoc = null;
+      renderTickAggPills();
+      fetchAndRender(true);
+    };
+    container.appendChild(btn);
+  });
+
+  const stepPrice = STATE.tickMult * spec.pipSize;
+  const label = spec.unit === "USD"
+    ? `${stepPrice.toFixed(spec.digits)} USD`
+    : `${stepPrice.toFixed(spec.digits)} (${STATE.tickMult.toFixed(1)} pips)`;
+  document.getElementById("stepLiteralBadge").textContent = label;
+}
+
+function selectPair(sym) {
+  STATE.symbol = sym;
+  STATE.tickMult = PAIR_SPECS[sym].defaultTick;
+  STATE.liveAccumulators = {};
+  STATE.prevDomResting = {};
+  STATE.spoofAlerts = [];
+  STATE.tapeHistory = [];
+  STATE.activeDynamicPoc = null;
+  STATE.activeDynamicPocScore = 0;
+
+  document.querySelectorAll(".pair-pill").forEach(el => el.classList.remove("active"));
+  document.getElementById("pairBtn_" + sym)?.classList.add("active");
+  document.getElementById("sandboxBadge").style.display = PAIR_SPECS[sym].sandbox ? "inline-block" : "none";
+  document.getElementById("contractHeaderBadge").textContent = PAIR_SPECS[sym].contract;
+
+  // Adjust default offset sensible for XAUUSD vs FX
+  document.getElementById("inputOffset").value = sym === "XAUUSD" ? "0.5" : "2.5";
+  renderTickAggPills();
+  fetchAndRender(true);
+}
+
+function selectTimeframe(tf) {
+  STATE.timeframe = tf;
+  STATE.liveAccumulators = {};
+  STATE.activeDynamicPoc = null;
+  document.querySelectorAll("#tfPills .mini-pill").forEach(el => el.classList.remove("active"));
+  document.getElementById("tfBtn_" + tf)?.classList.add("active");
+  document.getElementById("fpHeaderTitle").textContent = `FOOTPRINT & X-RAY CANDLESTICK CHART · ${tf}`;
+  fetchAndRender(true);
+}
+
+function cycleViewMode() {
+  const idx = VIEW_MODES.indexOf(STATE.viewMode);
+  STATE.viewMode = VIEW_MODES[(idx + 1) % VIEW_MODES.length];
+  applyViewMode();
+}
+
+function applyViewMode() {
+  const grid = document.getElementById("mainGrid");
+  const pDom = document.getElementById("panelDom");
+  const pFp = document.getElementById("panelFootprint");
+  const pTape = document.getElementById("panelTape");
+  const pHeat = document.getElementById("panelHeatmap");
+
+  grid.className = "main-grid";
+  pDom.style.display = "none";
+  pFp.style.display = "none";
+  pTape.style.display = "none";
+  pHeat.style.display = "none";
+
+  if (STATE.viewMode === "TRIPLE") {
+    pDom.style.display = "flex";
+    pFp.style.display = "flex";
+    pTape.style.display = "flex";
+  } else if (STATE.viewMode === "HEATMAP") {
+    grid.classList.add("mode-heatmap");
+    pHeat.style.display = "flex";
+  } else if (STATE.viewMode === "DOM") {
+    grid.classList.add("mode-dom");
+    pDom.style.display = "flex";
+  } else if (STATE.viewMode === "FOOTPRINT") {
+    grid.classList.add("mode-footprint");
+    pFp.style.display = "flex";
+  }
+
+  document.getElementById("btnViewMode").textContent = `[V] Vista: ${STATE.viewMode}`;
+  resizeCanvas();
+  if (STATE.lastPayload) renderAll(STATE.lastPayload);
+}
+
+function toggleOrdMode() {
+  STATE.showOrd = !STATE.showOrd;
+  const btn = document.getElementById("btnOrdMode");
+  btn.textContent = STATE.showOrd ? "[O] Huellas #ORD + V0/V1: ON" : "[O] Modo Base (Solo Vol): ON";
+  btn.className = STATE.showOrd ? "mode-btn active-green" : "mode-btn";
+  if (STATE.lastPayload) renderAll(STATE.lastPayload);
+}
+
+function togglePocMode() {
+  STATE.dynamicPoc = !STATE.dynamicPoc;
+  const btn = document.getElementById("btnPocMode");
+  btn.textContent = STATE.dynamicPoc ? "[D] POC Dinámico (λ+α): ON" : "[D] POC Estático (Vela): ON";
+  btn.className = STATE.dynamicPoc ? "mode-btn active" : "mode-btn active-amber";
+  if (STATE.lastPayload) renderAll(STATE.lastPayload);
+}
+
+function togglePause() {
+  STATE.paused = !STATE.paused;
+  const btn = document.getElementById("btnPause");
+  btn.textContent = STATE.paused ? "[Space] PAUSADO" : "[Space] LIVE";
+  btn.className = STATE.paused ? "mode-btn active-amber" : "mode-btn";
+}
+
+function setTapeFilter(val, btnEl) {
+  STATE.tapeFilter = val;
+  document.querySelectorAll("#panelTape .mini-pill").forEach(b => b.classList.remove("active"));
+  btnEl.classList.add("active");
+  renderTape();
+}
+
+// ============================================================================
+// UNIVERSAL SL BUFFER CALCULATOR (SPREAD + FEED OFFSET + SESSION + k*ATR)
+// ============================================================================
+function recomputeSlBuffer() {
+  STATE.feedOffset = parseFloat(document.getElementById("inputOffset").value) || 0;
+  STATE.sessionMode = document.getElementById("selectSession").value;
+  STATE.direction = document.getElementById("selectDirection").value;
+  if (STATE.lastPayload) renderSlStats(STATE.lastPayload);
+  if (STATE.lastPayload) drawXrayCanvas(STATE.lastPayload);
+}
+
+function computeSlZone(payload) {
+  const spec = PAIR_SPECS[STATE.symbol];
+  const spreadVal = payload.real_spread_units || (spec.unit === "USD" ? 0.25 : 1.0);
+  const sessMult = STATE.sessionMode === "asia" ? 1.4 : (STATE.sessionMode === "ny" ? 1.2 : 1.0);
+  const atrShort = payload.atr_short_units || (spec.unit === "USD" ? 1.2 : 2.5);
+  const kAtr = 0.25 * atrShort * sessMult;
+  const sessionCushion = (spec.unit === "USD" ? 0.50 : 1.5) * sessMult;
+  const totalBufferUnits = spreadVal + STATE.feedOffset + kAtr + sessionCushion;
+  const totalBufferPrice = totalBufferUnits * spec.pipSize;
+
+  const anchor = STATE.direction === "LONG" ? payload.metrics.piso_price : payload.metrics.techo_price;
+  const slPrice = STATE.direction === "LONG"
+    ? Number((anchor - totalBufferPrice).toFixed(spec.digits))
+    : Number((anchor + totalBufferPrice).toFixed(spec.digits));
+
+  return {
+    totalBufferUnits,
+    totalBufferPrice,
+    slPrice,
+    unitLabel: spec.unit === "USD" ? "USD" : "pips"
+  };
+}
+
+function renderSlStats(payload) {
+  const spec = PAIR_SPECS[STATE.symbol];
+  const sl = computeSlZone(payload);
+  document.getElementById("slTotalText").textContent = `${sl.totalBufferUnits.toFixed(1)} ${sl.unitLabel}`;
+  document.getElementById("slInvalidPriceText").textContent = `Zone: ${sl.slPrice.toFixed(spec.digits)}`;
+}
+
+// ============================================================================
+// FORMATTING HELPERS
+// ============================================================================
+function fmtNotional(usd) {
+  const absV = Math.abs(usd);
+  if (absV >= 1e9) return `$${(usd / 1e9).toFixed(2)}B`;
+  if (absV >= 1e6) return `$${(usd / 1e6).toFixed(2)}M`;
+  return `$${(usd / 1e3).toFixed(1)}K`;
+}
+
+function quantize(price, step, digits) {
+  return Number((Math.round(price / step) * step).toFixed(digits));
+}
+
+// ============================================================================
+// DYNAMIC V0_ASK / V1_BID / #ORD & SPOOFING ENGINE
+// ============================================================================
+function updateDynamicMicrostructure(payload) {
+  const nowSec = Date.now() / 1000;
+  const spec = PAIR_SPECS[STATE.symbol];
+  const step = payload.step_price;
+  const digits = spec.digits;
+  const lambda = 0.015; // recency decay factor (per second)
+  const alpha = 0.25;   // directional imbalance weight
+  const beta = 0.70;    // volume vs order-count blend in I_mixto
+  const eps = 1e-6;
+
+  // 1. Seed / decay accumulators from active candle (T-0)
+  const activeCandle = payload.candles[payload.candles.length - 1];
+  activeCandle.levels.forEach(lvl => {
+    const key = lvl.price.toFixed(digits);
+    if (!STATE.liveAccumulators[key]) {
+      STATE.liveAccumulators[key] = {
+        price: lvl.price,
+        v0: lvl.v0_ask,
+        v1: lvl.v1_bid,
+        n0: lvl.n0_ask,
+        n1: lvl.n1_bid,
+        lastTs: nowSec
+      };
+    } else {
+      const acc = STATE.liveAccumulators[key];
+      const dt = Math.max(0, nowSec - acc.lastTs);
+      const decay = Math.exp(-lambda * dt);
+      acc.v0 = acc.v0 * decay + lvl.v0_ask * 0.12;
+      acc.v1 = acc.v1 * decay + lvl.v1_bid * 0.12;
+      acc.n0 = Math.max(1, Math.round(acc.n0 * 0.92 + lvl.n0_ask * 0.12));
+      acc.n1 = Math.max(1, Math.round(acc.n1 * 0.92 + lvl.n1_bid * 0.12));
+      acc.lastTs = nowSec;
+    }
+  });
+
+  // 2. Append live T&S prints and update V0_Ask / V1_Bid & N0 / N1
+  if (STATE.tapeHistory.length === 0 && payload.tape) {
+    STATE.tapeHistory = payload.tape.slice(0, 35);
+  } else if (payload.latest_match) {
+    const m = payload.latest_match;
+    STATE.tapeHistory.unshift(m);
+    if (STATE.tapeHistory.length > 60) STATE.tapeHistory.pop();
+
+    const pKey = quantize(m.price, step, digits).toFixed(digits);
+    const acc = STATE.liveAccumulators[pKey];
+    if (acc) {
+      if (m.side === "BUY") {
+        acc.v0 += m.size * 10;
+        acc.n0 += m.orders;
+      } else {
+        acc.v1 += m.size * 10;
+        acc.n1 += m.orders;
+      }
+      acc.lastTs = nowSec;
+    }
+  }
+
+  // 3. Compute POC_din, POC_V0 (Ask), POC_V1 (Bid), and Static POC with 5% anti-flicker hysteresis
+  let bestScore = -1, bestPrice = activeCandle.poc_static;
+  let bestV0 = -1, pocV0 = activeCandle.poc_static;
+  let bestV1 = -1, pocV1 = activeCandle.poc_static;
+
+  Object.values(STATE.liveAccumulators).forEach(acc => {
+    const vTot = acc.v0 + acc.v1;
+    const nTot = acc.n0 + acc.n1;
+    const volImb = Math.abs(acc.v0 - acc.v1) / (vTot + eps);
+    const ordImb = Math.abs(acc.n0 - acc.n1) / (nTot + eps);
+    const iMix = beta * volImb + (1 - beta) * ordImb;
+    const score = vTot * (1 + alpha * iMix);
+    acc.dynScore = score;
+    acc.iMix = iMix;
+
+    if (score > bestScore) { bestScore = score; bestPrice = acc.price; }
+    if (acc.v0 > bestV0) { bestV0 = acc.v0; pocV0 = acc.price; }
+    if (acc.v1 > bestV1) { bestV1 = acc.v1; pocV1 = acc.price; }
+  });
+
+  if (STATE.activeDynamicPoc === null || bestScore >= STATE.activeDynamicPocScore * 1.05) {
+    STATE.activeDynamicPoc = bestPrice;
+    STATE.activeDynamicPocScore = bestScore;
+  }
+
+  payload.computedPoc = {
+    dynamic: STATE.activeDynamicPoc ?? activeCandle.poc_static,
+    static: activeCandle.poc_static,
+    pocV0,
+    pocV1
+  };
+
+  // 4. Spoofing / Pulling detection (large resting DOM drop > 55% before spot touches without proportional T&S)
+  const allDomLevels = [...payload.dom.asks, ...payload.dom.bids];
+  const nowStr = new Date().toTimeString().slice(0, 8);
+  allDomLevels.forEach(row => {
+    const key = row.price.toFixed(digits);
+    const prev = STATE.prevDomResting[key];
+    const distFromSpot = Math.abs(row.price - payload.spot);
+    if (prev && prev > 3.0 && row.limit_lots < prev * 0.45 && distFromSpot > step * 1.5) {
+      row.pulled_alert = true;
+      const sideLabel = row.side === "ASK" ? "Sell Limit (Techo)" : "Buy Limit (Piso)";
+      const msg = `${nowStr} · ${key} (${sideLabel}): Retirados ${(prev - row.limit_lots).toFixed(2)}L sin match en Cinta`;
+      if (!STATE.spoofAlerts.some(a => a.includes(key) && a.slice(0, 5) === nowStr.slice(0, 5))) {
+        STATE.spoofAlerts.unshift(msg);
+        if (STATE.spoofAlerts.length > 10) STATE.spoofAlerts.pop();
+      }
+    }
+    STATE.prevDomResting[key] = row.limit_lots;
+  });
+}
+
+// ============================================================================
+// DATA FETCH + CLIENT FALLBACK (WORKS BOTH IN RAILWAY AND OFFLINE FILE://)
+// ============================================================================
+async function fetchAndRender(force = false) {
+  if (STATE.paused && !force) return;
+  const spec = PAIR_SPECS[STATE.symbol];
+  const stepPrice = STATE.tickMult * spec.pipSize;
+  const t0 = performance.now();
+
+  let payload = null;
+  try {
+    const url = `/api/atlas_dom_data?symbol=${encodeURIComponent(STATE.symbol)}&timeframe=${encodeURIComponent(STATE.timeframe)}&step_price=${stepPrice}`;
+    const res = await fetch(url, { cache: "no-store" });
+    if (res.ok) {
+      const json = await res.json();
+      if (json && json.status === "success") payload = json;
+    }
+  } catch (e) {
+    // Local file:// fallback below
+  }
+
+  if (!payload) {
+    payload = buildLocalFallbackPayload(STATE.symbol, STATE.timeframe, stepPrice);
+  }
+
+  const pingMs = Math.round(performance.now() - t0);
+  document.getElementById("feedSourceBadge").textContent = `${payload.feed_source} · ${pingMs}ms`;
+
+  updateDynamicMicrostructure(payload);
+  STATE.lastPayload = payload;
+  renderAll(payload);
+}
+
+function buildLocalFallbackPayload(symbol, timeframe, stepPrice) {
+  const spec = PAIR_SPECS[symbol];
+  const digits = spec.digits;
+  const tfMult = { "1H": 1.0, "2H": 1.8, "3H": 2.6, "4H": 3.8, "8H": 6.5 }[timeframe] || 1.0;
+  const baseSpot = STATE.lastPayload && STATE.lastPayload.symbol === symbol
+    ? STATE.lastPayload.spot + (Math.random() - 0.5) * stepPrice * 0.45
+    : spec.fallback;
+  const spot = Number(baseSpot.toFixed(digits));
+  const spreadUnits = spec.unit === "USD" ? 0.25 : (symbol === "GBPJPY" ? 1.5 : 1.0);
+  const spreadPrice = spreadUnits * spec.pipSize;
+  const bestBid = quantize(Math.floor(spot / stepPrice) * stepPrice, stepPrice, digits);
+  const bestAsk = Number((bestBid + stepPrice).toFixed(digits));
+
+  const multUsd = symbol === "XAUUSD" ? 100 * spot : 100000;
+  const asks = [], bids = [];
+  let cumA = 0, cumB = 0;
+  for (let k = 0; k < 8; k++) {
+    const pa = Number((bestAsk + k * stepPrice).toFixed(digits));
+    const isWallA = k === 5;
+    const qtyA = Number(((0.6 + k * 0.45 + (isWallA ? 4.2 : 0.3)) * tfMult * (0.9 + Math.random() * 0.2)).toFixed(3));
+    cumA += qtyA;
+    asks.push({
+      price: pa, side: "ASK", limit_lots: qtyA, notional_usd: qtyA * multUsd,
+      orders: isWallA ? 1 : (1 + (k % 3)), cumulative: Number(cumA.toFixed(3)),
+      v0_ask: Math.round(qtyA * 180), v1_bid: Math.round(qtyA * 70), is_wall: isWallA
+    });
+
+    const pb = Number((bestBid - k * stepPrice).toFixed(digits));
+    const isWallB = k === 5;
+    const qtyB = Number(((0.55 + k * 0.42 + (isWallB ? 4.4 : 0.3)) * tfMult * (0.9 + Math.random() * 0.2)).toFixed(3));
+    cumB += qtyB;
+    bids.push({
+      price: pb, side: "BID", limit_lots: qtyB, notional_usd: qtyB * multUsd,
+      orders: isWallB ? 1 : (1 + ((k + 1) % 3)), cumulative: Number(cumB.toFixed(3)),
+      v0_ask: Math.round(qtyB * 65), v1_bid: Math.round(qtyB * 190), is_wall: isWallB
+    });
+  }
+  asks.reverse();
+
+  const candles = [];
+  const names = ["T-3", "T-2", "T-1", "T-0"];
+  names.forEach((nm, idx) => {
+    const cOpen = Number((bestBid + (idx - 2) * stepPrice).toFixed(digits));
+    const cClose = idx === 3 ? spot : Number((cOpen + (idx === 1 ? -2 : 2) * stepPrice).toFixed(digits));
+    const cHigh = Number((Math.max(cOpen, cClose) + 3 * stepPrice).toFixed(digits));
+    const cLow = Number((Math.min(cOpen, cClose) - 3 * stepPrice).toFixed(digits));
+    const levels = [];
+    let cDelta = 0, cVol = 0, maxV = -1, pocStatic = cOpen;
+    for (let p = cHigh; p >= cLow - stepPrice * 0.2; p -= stepPrice) {
+      const pr = Number(p.toFixed(digits));
+      const v0 = Math.round((140 + Math.random() * 420) * tfMult);
+      const v1 = Math.round((130 + Math.random() * 400) * tfMult);
+      const n0 = Math.max(1, Math.round(v0 / (85 * tfMult) + Math.random() * 2));
+      const n1 = Math.max(1, Math.round(v1 / (85 * tfMult) + Math.random() * 2));
+      const d = v0 - v1;
+      const tot = v0 + v1;
+      cDelta += d; cVol += tot;
+      if (tot > maxV) { maxV = tot; pocStatic = pr; }
+      levels.push({ price: pr, v0_ask: v0, v1_bid: v1, n0_ask: n0, n1_bid: n1, delta: d, total: tot });
+    }
+    candles.push({
+      name: nm, open: cOpen, high: cHigh, low: cLow, close: cClose,
+      poc_static: pocStatic, delta: cDelta, volume: cVol, levels, is_active: idx === 3
+    });
+  });
+
+  const isBuyMatch = Math.random() > 0.45;
+  const matchLots = Number((0.4 + Math.random() * 16.0).toFixed(2));
+  const tag = matchLots >= 12 ? "[BLOCK]" : (Math.random() > 0.7 ? "[SWEEP]" : "");
+  const latest_match = {
+    time: new Date().toTimeString().slice(0, 8),
+    price: isBuyMatch ? bestAsk : bestBid,
+    size: matchLots,
+    side: isBuyMatch ? "BUY" : "SELL",
+    orders: tag === "[BLOCK]" ? 1 : (1 + Math.floor(Math.random() * 4)),
+    tag
+  };
+
+  const piso = bids.find(b => b.is_wall) || bids[bids.length - 1];
+  const techo = asks.find(a => a.is_wall) || asks[0];
+  return {
+    status: "success",
+    symbol,
+    timeframe,
+    feed_source: "LOCAL FALLBACK SIM",
+    digits,
+    unit: spec.unit,
+    step_price: stepPrice,
+    step_units: STATE.tickMult,
+    spot,
+    best_bid: bestBid,
+    best_ask: bestAsk,
+    real_spread_units: spreadUnits,
+    atr_short_units: spec.unit === "USD" ? 1.4 : 2.8,
+    dom: { asks, bids, max_cum: Math.max(cumA, cumB), total_liq_usd: (cumA + cumB) * multUsd },
+    candles,
+    latest_match,
+    tape: [latest_match],
+    metrics: {
+      piso_price: piso.price,
+      piso_notional: fmtNotional(piso.notional_usd),
+      techo_price: techo.price,
+      techo_notional: fmtNotional(techo.notional_usd),
+      range_price: Number((techo.price - piso.price).toFixed(digits)),
+      range_units: Number(((techo.price - piso.price) / spec.pipSize).toFixed(1)),
+      cvd_usd: fmtNotional((candles[3].delta) * 5200)
+    }
+  };
+}
+
+// ============================================================================
+// MASTER RENDERER
+// ============================================================================
+function renderAll(payload) {
+  const spec = PAIR_SPECS[STATE.symbol];
+  document.getElementById("liveClock").textContent = new Date().toISOString().replace("T", " ").slice(0, 19);
+  document.getElementById("spreadBadge").textContent = `SPREAD: ${payload.real_spread_units.toFixed(1)} ${spec.unit === "USD" ? "USD" : "pips"}`;
+
+  const activeCandle = payload.candles[payload.candles.length - 1];
+  const pocShow = STATE.dynamicPoc ? payload.computedPoc.dynamic : payload.computedPoc.static;
+  document.getElementById("fpHeaderMetrics").textContent =
+    `${STATE.dynamicPoc ? "POC_din" : "POC_est"}: ${pocShow.toFixed(spec.digits)} | POC_V0(Ask): ${payload.computedPoc.pocV0.toFixed(spec.digits)} | POC_V1(Bid): ${payload.computedPoc.pocV1.toFixed(spec.digits)}`;
+
+  renderSlStats(payload);
+  renderDom(payload);
+  renderTape();
+  renderSpoofAlerts();
+  renderHeatmap(payload);
+  renderBottomDiagnostic(payload, activeCandle);
+  drawXrayCanvas(payload);
+}
+
+function renderDom(payload) {
+  const container = document.getElementById("domRowsContainer");
+  const spec = PAIR_SPECS[STATE.symbol];
+  const digits = spec.digits;
+  const maxCum = payload.dom.max_cum || 1;
+  const sl = computeSlZone(payload);
+  const lastMatch = payload.latest_match;
+
+  let html = "";
+  let slMarked = false;
+
+  const buildRow = (row, sideClass) => {
+    const isMatch = lastMatch && Math.abs(lastMatch.price - row.price) < payload.step_price * 0.45;
+    const isSlRow = !slMarked && (
+      (STATE.direction === "SHORT" && row.side === "ASK" && row.price >= sl.slPrice) ||
+      (STATE.direction === "LONG" && row.side === "BID" && row.price <= sl.slPrice)
+    );
+    if (isSlRow) slMarked = true;
+
+    const pct = Math.min(100, Math.round((row.cumulative / maxCum) * 100));
+    const v0Txt = STATE.showOrd ? row.v0_ask : "-";
+    const v1Txt = STATE.showOrd ? row.v1_bid : "-";
+    const ordTxt = STATE.showOrd ? row.orders : "·";
+
+    let tagHtml = "";
+    if (row.pulled_alert) {
+      tagHtml = `<span style="color:var(--amber);">⚠️ PULLING / SPOOF</span>`;
+    } else if (isMatch) {
+      tagHtml = `<span style="color:#E9D5FF;">⚡ MATCH (${lastMatch.size.toFixed(2)}L)</span>`;
+    } else if (row.is_wall) {
+      tagHtml = `<span style="color:var(--amber);">${row.side === "ASK" ? "[TECHO " : "[PISO "}${STATE.timeframe}]</span>`;
+    } else {
+      tagHtml = `<span style="color:${row.side === "ASK" ? "#FDA4AF" : "#6EE7B7"};">${row.side === "ASK" ? "SELL LIMIT" : "BUY LIMIT"}</span>`;
+    }
+
+    return `
+      <div class="dom-row ${sideClass} ${isMatch ? "match-flash" : ""} ${isSlRow ? "sl-row" : ""}">
+        ${isSlRow ? `<div class="sl-tag-inline">SL INVALIDATION ZONE · ${sl.slPrice.toFixed(digits)}</div>` : ""}
+        <div class="c-price c-num">${row.price.toFixed(digits)}</div>
+        <div class="c-num" style="color:var(--green);">${v1Txt}</div>
+        <div class="c-num" style="color:#E2E8F0;">${fmtNotional(row.notional_usd)}</div>
+        <div class="c-num" style="color:var(--red);">${v0Txt}</div>
+        <div class="c-center" style="color:${row.orders === 1 && row.is_wall ? "var(--amber)" : "var(--text-muted)"};font-weight:700;">${ordTxt}</div>
+        <div class="c-depth">
+          <div class="depth-bar ${row.side === "ASK" ? "ask" : "bid"}" style="width:${pct}%"></div>
+          <span class="depth-tag">${tagHtml}</span>
+          <span style="position:relative;z-index:2;font-size:9px;color:var(--text-dim);">${row.limit_lots.toFixed(2)}L</span>
+        </div>
+      </div>`;
+  };
+
+  payload.dom.asks.forEach(a => { html += buildRow(a, "ask-row"); });
+
+  // Center Spot & Match Bar (with corrected side logic!)
+  let matchBanner = "";
+  if (lastMatch) {
+    const desc = lastMatch.side === "BUY"
+      ? `COMPRADOR AGRESIVO (V0) x SELL LIMIT`
+      : `VENDEDOR AGRESIVO (V1) x BUY LIMIT`;
+    matchBanner = `<span style="color:#D8B4FE;font-size:10px;">⚡ ${desc} [${lastMatch.size.toFixed(2)}L]</span>`;
+  }
+  html += `
+    <div class="spot-divider">
+      <span>SPOT: ${payload.spot.toFixed(digits)} <span style="color:var(--text-muted);font-weight:400;">(${payload.best_bid.toFixed(digits)} / ${payload.best_ask.toFixed(digits)})</span></span>
+      ${matchBanner}
+    </div>`;
+
+  payload.dom.bids.forEach(b => { html += buildRow(b, "bid-row"); });
+  container.innerHTML = html;
+}
+
+function renderTape() {
+  const container = document.getElementById("tapeRowsContainer");
+  const spec = PAIR_SPECS[STATE.symbol];
+  const digits = spec.digits;
+  const f = STATE.tapeFilter;
+
+  const rows = STATE.tapeHistory.filter(item => {
+    if (f === "SWEEP") return item.tag === "[SWEEP]" || item.tag === "[BLOCK]";
+    if (typeof f === "number" && f > 0) return item.size >= f;
+    return true;
+  });
+
+  container.innerHTML = rows.slice(0, 40).map(item => {
+    const isBuy = item.side === "BUY";
+    const rowCls = (item.tag === "[SWEEP]" ? (isBuy ? "sweep-buy " : "sweep-sell ") : "") + (isBuy ? "buy" : "sell");
+    let tagPill = `<span class="side-pill ${isBuy ? "side-buy" : "side-sell"}">${item.side}</span>`;
+    if (item.tag === "[SWEEP]") tagPill += ` <span class="side-pill side-sweep">[SWEEP]</span>`;
+    if (item.tag === "[BLOCK]") tagPill += ` <span class="side-pill side-block">[BLOCK]</span>`;
+
+    return `
+      <div class="ts-row ${rowCls}">
+        <div style="color:var(--text-muted);">${item.time}</div>
+        <div class="c-num">${Number(item.price).toFixed(digits)}</div>
+        <div class="c-num" style="color:#fff;font-weight:600;">${Number(item.size).toFixed(1)}</div>
+        <div>${tagPill}</div>
+        <div class="c-center" style="color:var(--text-muted);">${STATE.showOrd ? item.orders : "·"}</div>
+      </div>`;
+  }).join("");
+}
+
+function renderSpoofAlerts() {
+  const list = document.getElementById("spoofAlertsList");
+  document.getElementById("spoofCountBadge").textContent = `${STATE.spoofAlerts.length} eventos`;
+  if (STATE.spoofAlerts.length === 0) {
+    list.innerHTML = `<div style="color:var(--text-dim);">Sin cancelaciones anómalas (spoofing/pulling) detectadas en este ciclo.</div>`;
+    return;
+  }
+  list.innerHTML = STATE.spoofAlerts.map(msg => `<div class="spoof-item">⚠️ ${msg}</div>`).join("");
+}
+
+function renderHeatmap(payload) {
+  if (STATE.viewMode !== "HEATMAP") return;
+  const spec = PAIR_SPECS[STATE.symbol];
+  const digits = spec.digits;
+  const rows = [...payload.dom.asks, ...payload.dom.bids];
+  const askSum = payload.dom.asks.reduce((s, r) => s + r.notional_usd, 0);
+  const bidSum = payload.dom.bids.reduce((s, r) => s + r.notional_usd, 0);
+  const tot = askSum + bidSum || 1;
+  document.getElementById("heatmapBalanceText").textContent =
+    `Balance Térmico: ${((askSum / tot) * 100).toFixed(1)}% Oferta / ${((bidSum / tot) * 100).toFixed(1)}% Demanda | Liq Visible: ${fmtNotional(tot)}`;
+
+  let html = `
+    <div class="heat-head">
+      <div class="c-num">PRECIO</div>
+      <div>TIPO ORDEN PASSIVE</div>
+      <div class="c-num">LOTES</div>
+      <div class="c-num">VALOR ($)</div>
+      <div class="c-center">#ORD</div>
+      <div>DENSIDAD TÉRMICA</div>
+      <div>HISTORIAL (T-3 ➔ T-0)</div>
+    </div>`;
+
+  const buildHeatRow = (r) => {
+    const usd = r.notional_usd;
+    let heatTag = "[FLUIDO HFT]", barPct = 28, barCol = "var(--cyan)";
+    if (usd >= 2_000_000) { heatTag = r.side === "ASK" ? "[MURO EXTREMO]" : "[PISO EXTREMO]"; barPct = 98; barCol = r.side === "ASK" ? "var(--red)" : "var(--green)"; }
+    else if (usd >= 500_000) { heatTag = "[CALOR MEDIO]"; barPct = 62; barCol = "var(--amber)"; }
+    const valStr = fmtNotional(usd);
+    const t3 = fmtNotional(usd * 0.68), t2 = fmtNotional(usd * 0.84);
+    const trend = usd >= 2_000_000 ? "▲ ACUMULANDO" : (r.pulled_alert ? "▼ PULLING" : "ESTABLE");
+
+    return `
+      <div class="heat-row">
+        <div class="c-num" style="color:${r.side === "ASK" ? "var(--red)" : "var(--green)"};font-weight:700;">${r.price.toFixed(digits)}</div>
+        <div style="color:${r.is_wall ? "var(--amber)" : "var(--text-muted)"};">${r.side === "ASK" ? "[LIMIT SELL]" : "[LIMIT BUY]"} ${r.is_wall ? "★ WALL" : ""}</div>
+        <div class="c-num">${r.limit_lots.toFixed(3)}</div>
+        <div class="c-num" style="color:#fff;font-weight:700;">${valStr}</div>
+        <div class="c-center">${r.orders}</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div style="flex:1;height:10px;background:#0B0E14;border-radius:3px;overflow:hidden;">
+            <div style="width:${barPct}%;height:100%;background:${barCol};"></div>
+          </div>
+          <span style="font-size:9.5px;color:${barCol};min-width:96px;">${heatTag}</span>
+        </div>
+        <div style="color:var(--text-muted);font-size:10px;">[${t3}] ➔ [${t2}] ➔ <strong style="color:#fff;">[${valStr} ${trend}]</strong></div>
+      </div>`;
+  };
+
+  payload.dom.asks.forEach(a => html += buildHeatRow(a));
+  html += `<div class="spot-divider"><span>SPOT: ${payload.spot.toFixed(digits)} · Spread: ${payload.real_spread_units.toFixed(1)} ${spec.unit}</span><span>Mapa de Calor Activo ($K / $M)</span></div>`;
+  payload.dom.bids.forEach(b => html += buildHeatRow(b));
+  document.getElementById("heatmapBody").innerHTML = html;
+}
+
+function renderBottomDiagnostic(payload, candle) {
+  const spec = PAIR_SPECS[STATE.symbol];
+  const digits = spec.digits;
+  const levels = candle.levels;
+  const third = Math.max(1, Math.floor(levels.length / 3));
+  const topDelta = levels.slice(0, third).reduce((s, l) => s + l.delta, 0);
+  const botDelta = levels.slice(-third).reduce((s, l) => s + l.delta, 0);
+  const upperThirdPrice = levels[third - 1]?.price ?? candle.high;
+  const lowerThirdPrice = levels[levels.length - third]?.price ?? candle.low;
+
+  const badge = document.getElementById("absorptionBadge");
+  const detail = document.getElementById("absorptionDetail");
+
+  // Clean contradiction-free Boolean absorption & delta rules
+  if (botDelta < -120 && candle.close >= lowerThirdPrice) {
+    badge.className = "alert-chip badge-cyan";
+    badge.textContent = "ABSORCIÓN ALCISTA EN SOPORTE";
+    detail.textContent = "Buy Limits absorbieron agresión vendedora (V1) con cierre por encima del tercio inferior.";
+  } else if (topDelta > 120 && candle.close <= upperThirdPrice) {
+    badge.className = "alert-chip badge-amber";
+    badge.textContent = "ABSORCIÓN BAJISTA EN TECHO";
+    detail.textContent = "Sell Limits absorbieron agresión compradora (V0) con cierre por debajo del tercio superior.";
+  } else if (candle.delta >= 0) {
+    badge.className = "alert-chip badge-green";
+    badge.textContent = `AGRESIÓN COMPRADORA (+${candle.delta}L)`;
+    detail.textContent = "Flujo dominante V0 (Compras a mercado golpeando Ask) con aceptación del precio.";
+  } else {
+    badge.className = "alert-chip badge-red";
+    badge.textContent = `AGRESIÓN VENDEDORA (${candle.delta}L)`;
+    detail.textContent = "Flujo dominante V1 (Ventas a mercado golpeando Bid) presionando niveles inferiores.";
+  }
+
+  if (payload.latest_match) {
+    const m = payload.latest_match;
+    document.getElementById("matchSummaryBadge").textContent =
+      `Match: ${m.side} ${m.size.toFixed(2)}L @ ${Number(m.price).toFixed(digits)} (${m.orders} ORD)`;
+  }
+
+  document.getElementById("statPiso").textContent = `${payload.metrics.piso_price.toFixed(digits)} (${payload.metrics.piso_notional})`;
+  document.getElementById("statTecho").textContent = `${payload.metrics.techo_price.toFixed(digits)} (${payload.metrics.techo_notional})`;
+  document.getElementById("statRange").textContent = `${payload.metrics.range_price.toFixed(digits)} (${payload.metrics.range_units} ${spec.unit})`;
+  document.getElementById("statCvd").textContent = payload.metrics.cvd_usd;
+}
+
+// ============================================================================
+// HTML5 <CANVAS> 60FPS FOOTPRINT & X-RAY CANDLESTICK RENDERER
+// ============================================================================
+const canvas = document.getElementById("xrayCanvas");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  const wrap = document.getElementById("canvasWrap");
+  if (!wrap || wrap.clientWidth === 0) return;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.floor(wrap.clientWidth * dpr);
+  canvas.height = Math.floor(wrap.clientHeight * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener("resize", () => {
+  resizeCanvas();
+  if (STATE.lastPayload) drawXrayCanvas(STATE.lastPayload);
+});
+
+function drawXrayCanvas(payload) {
+  if (STATE.viewMode !== "TRIPLE" && STATE.viewMode !== "FOOTPRINT") return;
+  const wrap = document.getElementById("canvasWrap");
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  if (W === 0 || H === 0) return;
+
+  const spec = PAIR_SPECS[STATE.symbol];
+  const digits = spec.digits;
+  const candles = payload.candles;
+
+  // Compute vertical price range across all candles + SL line
+  const sl = computeSlZone(payload);
+  let pMin = Infinity, pMax = -Infinity;
+  candles.forEach(c => {
+    pMin = Math.min(pMin, c.low);
+    pMax = Math.max(pMax, c.high);
+  });
+  pMin = Math.min(pMin, sl.slPrice) - payload.step_price * 1.2;
+  pMax = Math.max(pMax, sl.slPrice) + payload.step_price * 1.2;
+  const pSpan = Math.max(payload.step_price * 4, pMax - pMin);
+
+  const padL = 12, padR = 72, padT = 18, padB = 42;
+  const chartW = W - padL - padR;
+  const chartH = H - padT - padB;
+  const priceToY = (p) => padT + ((pMax - p) / pSpan) * chartH;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#0B0F18";
+  ctx.fillRect(0, 0, W, H);
+
+  // 1. Horizontal Grid & Right Y-Axis
+  ctx.font = "10.5px 'JetBrains Mono', monospace";
+  ctx.textBaseline = "middle";
+  const gridSteps = Math.max(4, Math.min(12, Math.floor(pSpan / payload.step_price)));
+  const stepInc = Math.ceil((pSpan / payload.step_price) / gridSteps) * payload.step_price;
+  for (let p = Math.ceil(pMin / stepInc) * stepInc; p <= pMax; p += stepInc) {
+    const y = Math.round(priceToY(p)) + 0.5;
+    ctx.strokeStyle = "rgba(30, 41, 59, 0.7)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(W - padR, y);
+    ctx.stroke();
+
+    ctx.fillStyle = "#64748B";
+    ctx.textAlign = "left";
+    ctx.fillText(p.toFixed(digits), W - padR + 6, y);
+  }
+
+  // 2. Dotted Red SL Invalidation Zone Line
+  const slY = Math.round(priceToY(sl.slPrice)) + 0.5;
+  ctx.save();
+  ctx.strokeStyle = "#FF3B5C";
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  ctx.moveTo(padL, slY);
+  ctx.lineTo(W - padR, slY);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = "#450A15";
+  ctx.fillRect(W - padR + 2, slY - 9, padR - 4, 18);
+  ctx.strokeStyle = "#FF3B5C";
+  ctx.strokeRect(W - padR + 2, slY - 9, padR - 4, 18);
+  ctx.fillStyle = "#FDA4AF";
+  ctx.textAlign = "left";
+  ctx.fillText(sl.slPrice.toFixed(digits), W - padR + 5, slY);
+
+  ctx.fillStyle = "#FF3B5C";
+  ctx.textAlign = "right";
+  ctx.fillText(`SL INVALIDATION ZONE (${sl.totalBufferUnits.toFixed(1)} ${sl.unitLabel})`, W - padR - 8, slY - 8);
+
+  // 3. Draw X-Ray Footprint Candles (T-3 .. T-0)
+  STATE.candleBounds = [];
+  const colW = chartW / candles.length;
+  const rowH = Math.max(13, Math.min(22, chartH / 12));
+
+  candles.forEach((c, idx) => {
+    const cx = padL + idx * colW + colW * 0.5;
+    const isBull = c.close >= c.open;
+    const bodyCol = isBull ? "#00E68A" : "#FF3B5C";
+
+    // Wick line
+    ctx.strokeStyle = isBull ? "rgba(0,230,138,0.55)" : "rgba(255,59,92,0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, priceToY(c.high));
+    ctx.lineTo(cx, priceToY(c.low));
+    ctx.stroke();
+
+    // Footprint Box Width
+    const boxW = Math.min(138, Math.max(82, colW * 0.80));
+    const halfBox = boxW / 2;
+
+    // Candle OHLC Body Outline
+    const bodyTop = priceToY(Math.max(c.open, c.close));
+    const bodyBot = priceToY(Math.min(c.open, c.close));
+    ctx.strokeStyle = bodyCol;
+    ctx.lineWidth = c.is_active ? 2 : 1.2;
+    ctx.strokeRect(cx - halfBox - 4, bodyTop - 2, boxW + 8, Math.max(14, bodyBot - bodyTop + 4));
+
+    // Stepped Footprint Cells inside candle
+    const levels = c.levels;
+    let maxLvlVol = 1;
+    levels.forEach(l => { if (l.total > maxLvlVol) maxLvlVol = l.total; });
+
+    levels.forEach(lvl => {
+      const y = priceToY(lvl.price);
+      const cellY = y - rowH / 2;
+
+      // Override T-0 active candle level numbers with live accumulated V0/V1/N0/N1 if present
+      let v0 = lvl.v0_ask, v1 = lvl.v1_bid, n0 = lvl.n0_ask, n1 = lvl.n1_bid;
+      if (c.is_active) {
+        const acc = STATE.liveAccumulators[lvl.price.toFixed(digits)];
+        if (acc) { v0 = Math.round(acc.v0); v1 = Math.round(acc.v1); n0 = acc.n0; n1 = acc.n1; }
+      }
+
+      const d = v0 - v1;
+      const tot = v0 + v1;
+      const buyImb = v0 > v1 * 2.5 && v0 > 80;
+      const sellImb = v1 > v0 * 2.5 && v1 > 80;
+
+      // Left side (Bid Aggression V1) & Right side (Ask Aggression V0)
+      const ratio = Math.min(1, tot / maxLvlVol);
+      const alphaFill = 0.14 + 0.36 * ratio;
+      ctx.fillStyle = d >= 0 ? `rgba(0, 230, 138, ${alphaFill})` : `rgba(255, 59, 92, ${alphaFill})`;
+      ctx.fillRect(cx - halfBox, cellY + 1, boxW, rowH - 2);
+
+      if (buyImb || sellImb) {
+        ctx.strokeStyle = buyImb ? "#00E68A" : "#FF3B5C";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(cx - halfBox, cellY + 1, boxW, rowH - 2);
+      }
+
+      // Cell Text: V1 x V0 (+ optional #ORD)
+      ctx.font = "9.5px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#F8FAFC";
+      const txt = STATE.showOrd ? `${v1}x${v0} ·${n1 + n0}O` : `${v1} x ${v0}`;
+      ctx.fillText(txt, cx, y);
+
+      STATE.candleBounds.push({
+        x1: cx - halfBox, x2: cx + halfBox, y1: cellY, y2: cellY + rowH,
+        candle: c.name, price: lvl.price, v0, v1, n0, n1, delta: d
+      });
+    });
+
+    // Bottom Candle Metadata (Name, Delta, Vol)
+    ctx.textAlign = "center";
+    ctx.font = "bold 10.5px 'JetBrains Mono', monospace";
+    ctx.fillStyle = c.is_active ? "#00E5FF" : "#94A3B8";
+    ctx.fillText(`${c.name} (${STATE.timeframe})`, cx, H - 28);
+
+    ctx.font = "10px 'JetBrains Mono', monospace";
+    ctx.fillStyle = c.delta >= 0 ? "#00E68A" : "#FF3B5C";
+    ctx.fillText(`Δ:${c.delta >= 0 ? "+" : ""}${c.delta}L`, cx, H - 15);
+  });
+
+  // 4. Dynamic POC vs Static POC Horizontal Line
+  const activePoc = STATE.dynamicPoc ? payload.computedPoc.dynamic : payload.computedPoc.static;
+  const pocY = Math.round(priceToY(activePoc)) + 0.5;
+  ctx.strokeStyle = STATE.dynamicPoc ? "#00E5FF" : "#F59E0B";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(padL, pocY);
+  ctx.lineTo(W - padR, pocY);
+  ctx.stroke();
+
+  // POC Tag on Axis
+  ctx.fillStyle = STATE.dynamicPoc ? "#00E5FF" : "#F59E0B";
+  ctx.fillRect(W - padR + 2, pocY - 9, padR - 4, 18);
+  ctx.fillStyle = "#061018";
+  ctx.font = "bold 10px 'JetBrains Mono', monospace";
+  ctx.textAlign = "left";
+  ctx.fillText(activePoc.toFixed(digits), W - padR + 5, pocY);
+
+  ctx.fillStyle = STATE.dynamicPoc ? "#00E5FF" : "#F59E0B";
+  ctx.textAlign = "right";
+  ctx.fillText(`${STATE.dynamicPoc ? "POC_DIN (V0/V1)" : "POC_EST"}: ${activePoc.toFixed(digits)}`, W - padR - 8, pocY - 8);
+
+  // Directional POC_V0 (Ask) & POC_V1 (Bid) markers when Dynamic POC is enabled
+  if (STATE.dynamicPoc) {
+    const yV0 = Math.round(priceToY(payload.computedPoc.pocV0)) + 0.5;
+    const yV1 = Math.round(priceToY(payload.computedPoc.pocV1)) + 0.5;
+    ctx.fillStyle = "#D8B4FE";
+    ctx.textAlign = "left";
+    ctx.fillText("◆ POC_V0(Ask)", padL + 2, yV0 - 6);
+    ctx.fillStyle = "#34D399";
+    ctx.fillText("◆ POC_V1(Bid)", padL + 2, yV1 + 8);
+  }
+}
+
+// Canvas Hover Inspector (Shows v_bar = V/N, V0, V1, N0, N1, Imbalance %)
+canvas.addEventListener("mousemove", (ev) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = ev.clientX - rect.left;
+  const my = ev.clientY - rect.top;
+  const hit = STATE.candleBounds.find(b => mx >= b.x1 && mx <= b.x2 && my >= b.y1 && my <= b.y2);
+  const tip = document.getElementById("canvasTooltip");
+  if (!hit) { tip.style.display = "none"; return; }
+
+  const spec = PAIR_SPECS[STATE.symbol];
+  const tot = hit.v0 + hit.v1 || 1;
+  const imbPct = (Math.abs(hit.v0 - hit.v1) / tot * 100).toFixed(1);
+  const avgAsk = (hit.v0 / Math.max(hit.n0, 1)).toFixed(1);
+  const avgBid = (hit.v1 / Math.max(hit.n1, 1)).toFixed(1);
+
+  tip.innerHTML = `
+    <div style="color:var(--cyan);font-weight:700;margin-bottom:4px;">${hit.candle} · Nivel ${hit.price.toFixed(spec.digits)}</div>
+    <div>Ask (V0): <strong style="color:var(--green);">${hit.v0}L</strong> (${hit.n0} ord · <span style="color:var(--amber);">v̄=${avgAsk}</span>)</div>
+    <div>Bid (V1): <strong style="color:var(--red);">${hit.v1}L</strong> (${hit.n1} ord · <span style="color:var(--amber);">v̄=${avgBid}</span>)</div>
+    <div>Delta: <strong style="color:${hit.delta >= 0 ? "var(--green)" : "var(--red)"};">${hit.delta >= 0 ? "+" : ""}${hit.delta}L</strong> · Imbalance: <strong>${imbPct}%</strong></div>
+  `;
+  tip.style.left = Math.min(rect.width - 210, mx + 14) + "px";
+  tip.style.top = Math.max(8, my - 24) + "px";
+  tip.style.display = "block";
+});
+canvas.addEventListener("mouseleave", () => {
+  document.getElementById("canvasTooltip").style.display = "none";
+});
+
+// ============================================================================
+// KEYBOARD SHORTCUTS
+// ============================================================================
+window.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  const k = e.key.toUpperCase();
+  if (["1", "2", "3", "4", "8"].includes(k)) selectTimeframe(k + "H");
+  else if (k === "V") cycleViewMode();
+  else if (k === "O") toggleOrdMode();
+  else if (k === "D") togglePocMode();
+  else if (k === "P") {
+    const nxt = OFFICIAL_PAIRS[(OFFICIAL_PAIRS.indexOf(STATE.symbol) + 1) % OFFICIAL_PAIRS.length];
+    selectPair(nxt);
+  } else if (e.code === "Space") {
+    e.preventDefault();
+    togglePause();
+  }
+});
+
+// ============================================================================
+// BOOTSTRAP
+// ============================================================================
+initControls();
+resizeCanvas();
+fetchAndRender(true);
+setInterval(() => fetchAndRender(false), 1200);
+</script>
+</body>
+</html>
