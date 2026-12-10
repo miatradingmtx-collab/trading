@@ -66,7 +66,7 @@ flowchart TD
 
 3. **Instancia `927a` (`https://trading-production-927a.up.railway.app`) - MT5 Data Plane & HFT Execution Core:**
    - Ejecución directa hacia MT5 Broker, ingesta de ticks y trailing stop institucional de RUNE en submilisegundos.
-   - Endpoints web: `/dashboard`, `/dashboard/preview`, `/health`.
+   - Endpoints web: `/dashboard`, `/dashboard/preview`, `/dom`, `/atlas-dom`, `/api/atlas_dom_data`, `/health`.
    - Servidor MCP Trading Core: `/mcp` y `/api/mcp` (`mia_mcp_server.py`).
    - Aislamiento estricto: CERO tráfico de Slack para garantizar latencias sub-50ms en operativa viva.
 
