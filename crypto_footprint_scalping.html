@@ -245,7 +245,7 @@ async function fetchLiveCrypto(symbol, tf) {
   const [rTick, rDepth, rKline, rTrades] = await Promise.all([
     fetch(`https://api.binance.com/api/v3/ticker/bookTicker?symbol=${symbol}`),
     fetch(`https://api.binance.com/api/v3/depth?symbol=${symbol}&limit=20`),
-    fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=12`),
+    fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=20`),
     fetch(`https://api.binance.com/api/v3/aggTrades?symbol=${symbol}&limit=40`)
   ]);
   const tick = await rTick.json();
@@ -273,7 +273,7 @@ async function fetchLiveCrypto(symbol, tf) {
     }
     bars = agg;
   }
-  bars = bars.slice(-4);
+  bars = bars.slice(-6);
 
   // Build limit order map from depth
   const asks = depth.asks.slice(0, 8).map(a => ({ price: parseFloat(a[0]), qty: parseFloat(a[1]), side: "ASK" })).reverse();
@@ -301,7 +301,7 @@ async function fetchLiveCrypto(symbol, tf) {
       const isIceberg = (tot > (b.vol / 6.0)) && nOrd >= 3 && limNearby > 0;
       levels.push({ price: p, askV, bidV, nOrd, limQty: Number(limNearby.toFixed(2)), delta: d, total: tot, isAbs, isIceberg });
     }
-    return { name: idx === 3 ? "T-0" : `T-${3 - idx}`, ...b, poc, delta: cDelta, totalVol: cVol, levels, isActive: idx === 3 };
+    return { name: idx === bars.length - 1 ? "T-0" : `T-${bars.length - 1 - idx}`, ...b, poc, delta: cDelta, totalVol: cVol, levels, isActive: idx === bars.length - 1 };
   });
 
   return { symbol, spot, bid, ask, asks, bids, candles, tradesCount: trades.length };
@@ -423,8 +423,9 @@ function drawCanvas(data, spec) {
         ctx.strokeRect(cx - boxW / 2, y - rowH / 2 + 1, boxW, rowH - 2);
       }
       ctx.fillStyle = "#F8FAFC"; ctx.textAlign = "center";
-      const iceTag = l.isIceberg ? " 🧊ICE" : "";
-      ctx.fillText(`${l.bidV}x${l.askV} ·${l.nOrd}O${iceTag}`, cx, y + 3);
+      const iceTag = l.isIceberg ? " 🧊" : "";
+      const dTag = `${l.delta >= 0 ? "+" : ""}${l.delta}`;
+      ctx.fillText(`${l.bidV}x${l.askV} ·${l.nOrd}O [${dTag}]${iceTag}`, cx, y + 3);
       STATE.bounds.push({ x1: cx - boxW / 2, x2: cx + boxW / 2, y1: y - rowH / 2, y2: y + rowH / 2, c: c.name, ...l });
     });
 
