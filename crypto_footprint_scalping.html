@@ -336,25 +336,37 @@ function renderAll(data) {
   else if (cvolRatio >= 1.25 && Math.abs(cvd) > 0) fase = buyersTakingControl ? "EXPANSIÓN ALCISTA" : "EXPANSIÓN BAJISTA";
 
   const tfMin = parseInt(STATE.tf) || 1;
-  const avgRange = data.candles.reduce((s, c) => s + Math.max(spec.step * 0.2, c.high - c.low), 0) / Math.max(1, data.candles.length);
+  const avgRange = data.candles.reduce((s, c) => s + Math.max(spec.step * 0.4, c.high - c.low), 0) / Math.max(1, data.candles.length);
   const speedPerMin = avgRange / tfMin;
-  const targetWalls = buyersTakingControl ? data.asks : data.bids;
-  const mainWall = targetWalls.reduce((best, r) => (r.qty > best.qty ? r : best), targetWalls[0]);
-  const wallSideLbl = buyersTakingControl ? "ASK" : "BID";
-  const distWall = Math.abs(mainWall.price - data.spot);
-  const etaMinRaw = distWall / Math.max(1e-8, speedPerMin);
-  const etaTxt = etaMinRaw < 1 ? `${Math.max(5, Math.round(etaMinRaw * 60))}s` : `${etaMinRaw.toFixed(1)} min`;
 
-  data.signal = { entrySide, entryPrice, wallPrice: mainWall.price, wallSideLbl, etaTxt, controlSide };
+  // Muros estructurales reales (ASK = Techo / Resistencia, BID = Piso / Soporte)
+  const askWall = data.asks.reduce((best, r) => (r.qty > best.qty ? r : best), data.asks[0]);
+  const bidWall = data.bids.reduce((best, r) => (r.qty > best.qty ? r : best), data.bids[0]);
+  const techoEstructural = Math.max(askWall.price, ...data.candles.map(c => c.high));
+  const pisoEstructural = Math.min(bidWall.price, ...data.candles.map(c => c.low));
+
+  const targetPrice = buyersTakingControl ? techoEstructural : pisoEstructural;
+  const wallSideLbl = buyersTakingControl ? "ASK (TECHO)" : "BID (PISO)";
+  const distTarget = Math.max(avgRange * 0.6, Math.abs(targetPrice - data.spot));
+  const etaMin = Math.max(1.0, distTarget / Math.max(1e-8, speedPerMin));
+  const etaTxt = `${etaMin.toFixed(1)} min`;
+
+  // TP1, TP2, TP3 basados en estructura e Icebergs
+  const dir = buyersTakingControl ? 1 : -1;
+  const tp1 = Number((entryPrice + dir * avgRange * 0.50).toFixed(spec.digits));
+  const tp2 = Number((entryPrice + dir * avgRange * 1.00).toFixed(spec.digits));
+  const tp3 = Number((entryPrice + dir * avgRange * 1.50).toFixed(spec.digits));
+
+  data.signal = { entrySide, entryPrice, askWallPrice: techoEstructural, bidWallPrice: pisoEstructural, wallSideLbl, etaTxt, controlSide, tp1, tp2, tp3 };
 
   const entryEl = document.getElementById("entrySignalBadge");
-  entryEl.textContent = `ENTRADA ${entrySide}: $${entryPrice.toFixed(spec.digits)}`;
+  entryEl.textContent = `ENTRADA ${entrySide}: $${entryPrice.toFixed(spec.digits)} | TP1: ${tp1.toFixed(spec.digits)} · TP2: ${tp2.toFixed(spec.digits)} · TP3: ${tp3.toFixed(spec.digits)}`;
   entryEl.style.background = buyersTakingControl ? "rgba(0,230,138,0.20)" : "rgba(255,59,92,0.20)";
   entryEl.style.border = `1px solid ${buyersTakingControl ? "#00E68A" : "#FF3B5C"}`;
   entryEl.style.color = buyersTakingControl ? "#00E68A" : "#FF3B5C";
 
   document.getElementById("amdCvdCvol").textContent =
-    `CVD(6V): ${cvd >= 0 ? "+" : ""}${cvd} | CVOL: ${cvolTxt} | FASE: ${fase} | ETA MURO ${wallSideLbl} (${mainWall.price.toFixed(spec.digits)}): ${etaTxt}`;
+    `CVD(6V): ${cvd >= 0 ? "+" : ""}${cvd} | CVOL: ${cvolTxt} | FASE: ${fase} | ETA ${wallSideLbl}: ~${etaTxt}`;
 
   document.getElementById("footerDiag").textContent =
     `Control: ${controlSide} (Reciente ${recentDelta >= 0 ? "+" : ""}${recentDelta} vs Previo ${earlyDelta >= 0 ? "+" : ""}${earlyDelta})`;
@@ -491,16 +503,16 @@ function drawCanvas(data, spec) {
     ctx.textAlign = "right";
     ctx.fillText(`▶ ENTRADA ${sig.entrySide}: ${sig.entryPrice.toFixed(spec.digits)}`, W - padR - 6, yEntry - 6);
 
-    const yWall = Math.max(padT + 14, Math.min(H - padB - 14, py(sig.wallPrice)));
+    const yAsk = Math.max(padT + 12, Math.min(H - padB - 12, py(sig.askWallPrice)));
+    const yBid = Math.max(padT + 12, Math.min(H - padB - 12, py(sig.bidWallPrice)));
     ctx.save();
-    ctx.strokeStyle = "#FACC15";
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([3, 3]);
-    ctx.beginPath(); ctx.moveTo(padL, yWall); ctx.lineTo(W - padR, yWall); ctx.stroke();
+    ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(padL, yAsk); ctx.lineTo(W - padR, yAsk); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL, yBid); ctx.lineTo(W - padR, yBid); ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = "#FACC15";
-    ctx.textAlign = "left";
-    ctx.fillText(`🎯 MURO ${sig.wallSideLbl}: ${sig.wallPrice.toFixed(spec.digits)} (ETA ${sig.etaTxt})`, padL + 6, yWall + 11);
+    ctx.fillStyle = "#FACC15"; ctx.textAlign = "left";
+    ctx.fillText(`🎯 MURO ASK (Techo): ${sig.askWallPrice.toFixed(spec.digits)}`, padL + 6, yAsk + 11);
+    ctx.fillText(`🛡️ MURO BID (Piso): ${sig.bidWallPrice.toFixed(spec.digits)} (ETA ${sig.etaTxt})`, padL + 6, yBid - 5);
   }
 }
 
