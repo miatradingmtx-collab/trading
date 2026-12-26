@@ -179,6 +179,7 @@
 
   <footer class="footer">
     <span id="footerDiag">Diagnóstico: Esperando flujo de Binance Spot/Depth...</span>
+    <span id="amdCvdCvol" style="color:var(--cyan);font-weight:700;">CVD: -- | CVOL: -- | FASE: -- | ETA MURO: --</span>
     <span>Atajos: [Space] Pausa · Hover sobre vela para ver Bid/Ask, #ORD, Límite y Delta</span>
   </footer>
 
@@ -316,8 +317,30 @@ function renderAll(data) {
 
   const absCount = active.levels.filter(l => l.isAbs).length;
   document.getElementById("absBadge").textContent = absCount > 0 ? `ABSORCIÓN DETECTADA (${absCount} NIV)` : "FLUJO NORMAL";
+
+  // CVD (suma Delta T-5..T-0), CVOL (fuerza relativa), Fase AMD y ETA al Muro
+  const cvd = data.candles.reduce((s, c) => s + c.delta, 0);
+  const avgVol = data.candles.reduce((s, c) => s + c.totalVol, 0) / Math.max(1, data.candles.length);
+  const cvolRatio = active.totalVol / Math.max(1, avgVol);
+  const cvolTxt = cvolRatio >= 1.25 ? `${cvolRatio.toFixed(2)}x FUERTE` : (cvolRatio < 0.85 ? `${cvolRatio.toFixed(2)}x COMPRESIÓN` : `${cvolRatio.toFixed(2)}x NORMAL`);
+
+  let fase = "ACUMULACIÓN";
+  if (absCount > 0 && cvolRatio >= 1.0) fase = "MANIPULACIÓN / ABSORCIÓN";
+  else if (cvolRatio >= 1.25 && Math.abs(cvd) > 0) fase = cvd >= 0 ? "EXPANSIÓN ALCISTA" : "EXPANSIÓN BAJISTA";
+
+  const tfMin = parseInt(STATE.tf) || 1;
+  const avgRange = data.candles.reduce((s, c) => s + Math.max(spec.step * 0.2, c.high - c.low), 0) / Math.max(1, data.candles.length);
+  const speedPerMin = avgRange / tfMin;
+  const targetWalls = cvd >= 0 ? data.asks : data.bids;
+  const mainWall = targetWalls.reduce((best, r) => (r.qty > best.qty ? r : best), targetWalls[0]);
+  const distWall = Math.abs(mainWall.price - data.spot);
+  const etaMin = Math.max(1, Math.round(distWall / Math.max(1e-8, speedPerMin)));
+
+  document.getElementById("amdCvdCvol").textContent =
+    `CVD(6V): ${cvd >= 0 ? "+" : ""}${cvd} | CVOL: ${cvolTxt} | FASE: ${fase} | ETA MURO (${mainWall.price.toFixed(spec.digits)}): ~${etaMin}m`;
+
   document.getElementById("footerDiag").textContent =
-    `Delta Vela T-0: ${active.delta >= 0 ? "+" : ""}${active.delta} (${active.delta >= 0 ? "Agresión Compradora" : "Agresión Vendedora"}) | Heatmap ${STATE.lev}x Liq: ±${(100 / STATE.lev).toFixed(1)}%`;
+    `Control: ${cvd >= 0 ? "COMPRADOR" : "VENDEDOR"} | Delta T-0: ${active.delta >= 0 ? "+" : ""}${active.delta} | Heatmap ${STATE.lev}x`;
 
   renderHeatmap(data, spec);
   drawCanvas(data, spec);
