@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CRYPTO SCALPING FOOTPRINT · BTC · XRP · ETH (1m–30m + Heatmap 5x–100x)</title>
+<title>CRYPTO SCALPING FOOTPRINT · BTC · XRP · ETH (MTF 1m–30m + OB/FVG + Heatmap 5x–100x)</title>
 <style>
   :root {
     --bg: #070A10;
@@ -62,6 +62,7 @@
   }
   .btn:hover { color: #fff; background: #1B2438; }
   .btn.active { background: rgba(0,229,255,0.18); border-color: var(--cyan); color: var(--cyan); }
+  .btn.active-tab { background: rgba(168,85,247,0.22); border-color: #C084FC; color: #F3E8FF; }
   .btn.active-5x { background: rgba(250,204,21,0.20); border-color: #FACC15; color: #FACC15; }
   .btn.active-10x { background: rgba(217,70,239,0.20); border-color: #D946EF; color: #F0ABFC; }
   .btn.active-25x { background: rgba(56,189,248,0.20); border-color: #38BDF8; color: #38BDF8; }
@@ -73,8 +74,11 @@
     grid-template-columns: 1.55fr 0.95fr;
     gap: 8px;
     padding: 8px 12px;
-    height: calc(100vh - 148px);
+    height: calc(100vh - 150px);
     min-height: 520px;
+  }
+  .main.single-view {
+    grid-template-columns: 1fr;
   }
   .panel {
     background: var(--panel); border: 1px solid var(--border);
@@ -84,6 +88,7 @@
     display: flex; align-items: center; justify-content: space-between;
     padding: 7px 10px; background: #121826; border-bottom: 1px solid var(--border);
     font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+    gap: 8px; flex-wrap: wrap;
   }
   .canvas-wrap { flex: 1; position: relative; background: #070A10; }
   canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
@@ -104,19 +109,60 @@
     background: rgba(0,229,255,0.12); border-top: 1px solid var(--cyan); border-bottom: 1px solid var(--cyan);
     font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--cyan);
   }
+
+  /* Tab 2: Matriz MTF (1m, 3m, 5m, 15m) */
+  .mtf-banner {
+    padding: 10px 14px; background: #101726; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    font-family: var(--mono); font-size: 11px;
+  }
+  .mtf-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px;
+    overflow-y: auto; flex: 1;
+  }
+  .mtf-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; cursor: pointer; transition: border-color 0.15s ease, transform 0.12s ease;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .mtf-card:hover { border-color: var(--cyan); transform: translateY(-1px); }
+  .mtf-card-top { display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); }
+  .mtf-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-family: var(--mono); font-size: 10.5px; }
+  .kv-box { background: #0B101A; border: 1px solid #1E293B; border-radius: 5px; padding: 6px 8px; }
+  .zone-pill {
+    font-family: var(--mono); font-size: 10px; padding: 4px 8px; border-radius: 5px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .zone-supply { background: rgba(255,59,92,0.15); border: 1px solid rgba(255,59,92,0.45); color: #FDA4AF; }
+  .zone-demand { background: rgba(148,163,184,0.16); border: 1px solid rgba(148,163,184,0.45); color: #E2E8F0; }
+
+  /* Tab 3: Zonas & Icebergs */
+  .zones-layout {
+    display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 10px; padding: 10px; flex: 1; overflow-y: auto;
+  }
+  .z-table-head, .z-table-row {
+    display: grid; grid-template-columns: 52px 112px 150px 88px 1fr;
+    align-items: center; padding: 6px 10px; font-family: var(--mono); font-size: 10.5px;
+    border-bottom: 1px solid rgba(30,41,59,0.55);
+  }
+  .z-table-head { background: #0A0E17; color: var(--dim); font-weight: 700; font-size: 9.5px; position: sticky; top: 0; }
+
   .footer {
     display: flex; align-items: center; justify-content: space-between;
     padding: 6px 14px; font-family: var(--mono); font-size: 10.5px; color: var(--muted);
     border-top: 1px solid var(--border); background: #0A0E17; flex-wrap: wrap; gap: 8px;
   }
-  @media (max-width: 1050px) { .main { grid-template-columns: 1fr; height: auto; } .panel { min-height: 400px; } }
+  @media (max-width: 1050px) {
+    .main, .mtf-grid, .zones-layout { grid-template-columns: 1fr; height: auto; }
+    .panel { min-height: 400px; }
+  }
 </style>
 </head>
 <body>
   <header class="header">
     <div class="brand">
       <div class="dot"></div>
-      <span class="title">CRYPTO SCALPING FOOTPRINT · X-RAY + HEATMAP</span>
+      <span class="title">CRYPTO SCALPING FOOTPRINT · X-RAY + MTF OB/FVG + HEATMAP</span>
       <span class="badge" id="feedBadge">BINANCE LIVE · --ms</span>
     </div>
     <div style="font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;gap:10px;align-items:center;">
@@ -134,19 +180,26 @@
         <button class="btn" onclick="setPair('XRPUSDT', this)">XRP</button>
         <button class="btn" onclick="setPair('ETHUSDT', this)">ETH</button>
       </div>
+      <div class="pill-box" id="tfGroup">
+        <span class="lbl">TF</span>
+        <button class="btn active" data-tf="1m" onclick="setTf('1m', this)">1m</button>
+        <button class="btn" data-tf="2m" onclick="setTf('2m', this)">2m</button>
+        <button class="btn" data-tf="3m" onclick="setTf('3m', this)">3m</button>
+        <button class="btn" data-tf="5m" onclick="setTf('5m', this)">5m</button>
+        <button class="btn" data-tf="15m" onclick="setTf('15m', this)">15m</button>
+        <button class="btn" data-tf="30m" onclick="setTf('30m', this)">30m</button>
+      </div>
+      <!-- CAMBIO DE VENTANA PARA NO SATURAR PANTALLA -->
       <div class="pill-box">
-        <span class="lbl">Scalping TF</span>
-        <button class="btn active" onclick="setTf('1m', this)">1m</button>
-        <button class="btn" onclick="setTf('2m', this)">2m</button>
-        <button class="btn" onclick="setTf('3m', this)">3m</button>
-        <button class="btn" onclick="setTf('5m', this)">5m</button>
-        <button class="btn" onclick="setTf('15m', this)">15m</button>
-        <button class="btn" onclick="setTf('30m', this)">30m</button>
+        <span class="lbl">Ventana [V]</span>
+        <button class="btn active-tab" id="tabFootprint" onclick="setWindow('FOOTPRINT')">1. Footprint + Heatmap</button>
+        <button class="btn" id="tabMtf" onclick="setWindow('MTF')">2. Matriz MTF (1m·3m·5m·15m)</button>
+        <button class="btn" id="tabZones" onclick="setWindow('ZONES')">3. Zonas Reacción &amp; Icebergs</button>
       </div>
     </div>
     <div class="group">
       <div class="pill-box">
-        <span class="lbl">Heatmap Liquidez</span>
+        <span class="lbl">Heatmap</span>
         <button class="btn active-5x" onclick="setLev(5, this)">5x</button>
         <button class="btn" onclick="setLev(10, this)">10x</button>
         <button class="btn" onclick="setLev(25, this)">25x</button>
@@ -156,10 +209,12 @@
     </div>
   </section>
 
-  <main class="main">
+  <!-- VENTANA 1: FOOTPRINT + HEATMAP -->
+  <main class="main" id="viewFootprint">
     <section class="panel">
       <div class="p-head">
-        <span id="fpTitle">RADIOGRAFÍA FOOTPRINT (BID x ASK · #ORD · ÓRDENES LÍMITE · DELTA) · 1m</span>
+        <span id="fpTitle">RADIOGRAFÍA FOOTPRINT + ZONAS OB/FVG · 1m</span>
+        <span id="reactionBadge" style="font-family:var(--mono);color:var(--amber);">ZONA: ESCANEANDO...</span>
         <span id="fpMeta" style="color:var(--cyan);font-family:var(--mono);">POC: -- | Delta: --</span>
       </div>
       <div class="canvas-wrap" id="wrap">
@@ -170,10 +225,42 @@
 
     <section class="panel">
       <div class="p-head">
-        <span id="hmTitle">HEATMAP LIQUIDEZ &amp; ÓRDENES LÍMITE AGREGADAS (5x)</span>
+        <span id="hmTitle">HEATMAP LIQUIDEZ &amp; ÓRDENES LÍMITE (5x · Amarillo)</span>
         <span id="absBadge" style="color:var(--amber);">ABSORCIÓN: MONITOREANDO</span>
       </div>
       <div class="side-scroll" id="hmBody"></div>
+    </section>
+  </main>
+
+  <!-- VENTANA 2: MATRIZ MTF (1m, 3m, 5m, 15m) -->
+  <main class="main single-view" id="viewMtf" style="display:none;">
+    <section class="panel">
+      <div class="p-head">
+        <span>CONFLUENCIA MULTI-TEMPORALIDAD (1m · 3m · 5m · 15m) — HAZ CLIC EN CUALQUIER TARJETA PARA ABRIR SU FOOTPRINT</span>
+        <span id="mtfTimestamp" style="font-family:var(--mono);color:var(--cyan);">Sincronizado Binance</span>
+      </div>
+      <div class="mtf-banner" id="mtfSummaryBanner">Calculando confluencia 1m + 3m + 5m + 15m...</div>
+      <div class="mtf-grid" id="mtfCardsGrid"></div>
+    </section>
+  </main>
+
+  <!-- VENTANA 3: ZONAS DE REACCIÓN OB/FVG & MAPA DE ICEBERGS -->
+  <main class="main single-view" id="viewZones" style="display:none;">
+    <section class="panel">
+      <div class="p-head">
+        <span>MAPA DE ZONAS DE REACCIÓN (OFERTA ROJA / DEMANDA GRIS) MTF &amp; PLAN DE ICEBERGS</span>
+        <span id="zonesCountBadge" style="font-family:var(--mono);color:var(--cyan);">-- zonas activas</span>
+      </div>
+      <div class="zones-layout">
+        <div class="panel" style="background:#0B101A;">
+          <div class="p-head"><span>Zonas OB / FVG Detectadas (1m · 3m · 5m · 15m)</span><span>Tipo / Distancia / Estado</span></div>
+          <div class="side-scroll" id="zonesTableBody"></div>
+        </div>
+        <div class="panel" style="background:#0B101A;">
+          <div class="p-head"><span>Plan Táctico &amp; Niveles Iceberg / Absorción (Vela Activa)</span></div>
+          <div class="side-scroll" id="icebergsPlanBody" style="padding:10px;font-family:var(--mono);font-size:11px;"></div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -185,33 +272,11 @@
 
 <script>
 const PAIRS = {
-  BTCUSDT: { digits: 2, step: 25.0, fallback: 96500 },
+  BTCUSDT: { digits: 2, step: 25.0, fallback: 49050 },
   XRPUSDT: { digits: 4, step: 0.0020, fallback: 2.3500 },
   ETHUSDT: { digits: 2, step: 2.50, fallback: 3450.00 }
 };
 
-const STATE = {
-  symbol: "BTCUSDT",
-  tf: "1m",
-  lev: 5,
-  paused: false,
-  bounds: [],
-  lastData: null
-};
-
-function setPair(sym, el) {
-  STATE.symbol = sym;
-  el.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
-  el.classList.add("active");
-  refresh(true);
-}
-function setTf(tf, el) {
-  STATE.tf = tf;
-  el.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
-  el.classList.add("active");
-  document.getElementById("fpTitle").textContent = `RADIOGRAFÍA FOOTPRINT (BID x ASK · #ORD · ÓRDENES LÍMITE · DELTA) · ${tf}`;
-  refresh(true);
-}
 const LEV_COLORS = {
   5:   { hex: "#FACC15", bg: "rgba(250,204,21,0.18)", cls: "active-5x",   name: "Amarillo" },
   10:  { hex: "#D946EF", bg: "rgba(217,70,239,0.18)", cls: "active-10x",  name: "Violeta" },
@@ -220,18 +285,58 @@ const LEV_COLORS = {
   100: { hex: "#FF3B5C", bg: "rgba(255,59,92,0.22)",  cls: "active-100x", name: "Rojo" }
 };
 
+const STATE = {
+  symbol: "BTCUSDT",
+  tf: "1m",
+  lev: 5,
+  win: "FOOTPRINT", // FOOTPRINT | MTF | ZONES
+  paused: false,
+  bounds: [],
+  lastData: null,
+  mtfCache: { ts: 0, symbol: "", items: [] }
+};
+
+function setWindow(win) {
+  STATE.win = win;
+  document.getElementById("viewFootprint").style.display = win === "FOOTPRINT" ? "grid" : "none";
+  document.getElementById("viewMtf").style.display = win === "MTF" ? "grid" : "none";
+  document.getElementById("viewZones").style.display = win === "ZONES" ? "grid" : "none";
+  document.getElementById("tabFootprint").className = "btn" + (win === "FOOTPRINT" ? " active-tab" : "");
+  document.getElementById("tabMtf").className = "btn" + (win === "MTF" ? " active-tab" : "");
+  document.getElementById("tabZones").className = "btn" + (win === "ZONES" ? " active-tab" : "");
+  if (win === "FOOTPRINT") { resize(); if (STATE.lastData) renderAll(STATE.lastData); }
+  else { refreshMtf(true); }
+}
+
+function setPair(sym, el) {
+  STATE.symbol = sym;
+  STATE.mtfCache.ts = 0;
+  el.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
+  el.classList.add("active");
+  refresh(true);
+  if (STATE.win !== "FOOTPRINT") refreshMtf(true);
+}
+
+function setTf(tf, el) {
+  STATE.tf = tf;
+  document.querySelectorAll("#tfGroup .btn").forEach(b => b.classList.toggle("active", b.dataset.tf === tf));
+  document.getElementById("fpTitle").textContent = `RADIOGRAFÍA FOOTPRINT + ZONAS OB/FVG · ${tf}`;
+  refresh(true);
+}
+
 function setLev(lev, el) {
   STATE.lev = lev;
   el.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active-5x", "active-10x", "active-25x", "active-50x", "active-100x"));
   el.classList.add(LEV_COLORS[lev].cls);
-  document.getElementById("hmTitle").textContent = `HEATMAP LIQUIDEZ & ÓRDENES LÍMITE AGREGADAS (${lev}x · ${LEV_COLORS[lev].name})`;
+  document.getElementById("hmTitle").textContent = `HEATMAP LIQUIDEZ & ÓRDENES LÍMITE (${lev}x · ${LEV_COLORS[lev].name})`;
   if (STATE.lastData) renderAll(STATE.lastData);
 }
+
 function togglePause() {
   STATE.paused = !STATE.paused;
   const b = document.getElementById("btnPause");
   b.textContent = STATE.paused ? "PAUSADO" : "LIVE";
-  b.className = STATE.paused ? "btn active-amber" : "btn active";
+  b.className = STATE.paused ? "btn active-5x" : "btn active";
 }
 
 function fmtUsd(v) {
@@ -240,13 +345,52 @@ function fmtUsd(v) {
   return `$${v.toFixed(0)}`;
 }
 
+// Detección de Zonas de Oferta (Roja = OB/FVG Bajista) y Demanda (Gris = OB/FVG Alcista) como en TradingView
+function detectZones(bars, spot, tfLabel) {
+  const zones = [];
+  if (!bars || bars.length < 4) return zones;
+
+  // 1. Fair Value Gaps (FVG) y Order Blocks recientes
+  for (let i = 2; i < bars.length; i++) {
+    const b0 = bars[i - 2], b1 = bars[i - 1], b2 = bars[i];
+    // FVG Bajista (Oferta Roja): b2.high < b0.low
+    if (b2.high < b0.low) {
+      zones.push({ tf: tfLabel, type: "SUPPLY", label: `FVG/OB OFERTA ${tfLabel}`, top: b0.low, bottom: b2.high });
+    }
+    // FVG Alcista (Demanda Gris): b2.low > b0.high
+    if (b2.low > b0.high) {
+      zones.push({ tf: tfLabel, type: "DEMAND", label: `FVG/OB DEMANDA ${tfLabel}`, top: b2.low, bottom: b0.high });
+    }
+  }
+
+  // 2. Fallback estructural: último pico bajista (Oferta) y último piso alcista (Demanda) si no hubo FVG abierto
+  const highs = bars.slice(-16);
+  let maxBar = highs[0], minBar = highs[0];
+  highs.forEach(b => { if (b.high > maxBar.high) maxBar = b; if (b.low < minBar.low) minBar = b; });
+
+  if (!zones.some(z => z.type === "SUPPLY" && z.top >= spot)) {
+    zones.push({ tf: tfLabel, type: "SUPPLY", label: `OB TECHO ${tfLabel}`, top: maxBar.high, bottom: Math.min(maxBar.open, maxBar.close) });
+  }
+  if (!zones.some(z => z.type === "DEMAND" && z.bottom <= spot)) {
+    zones.push({ tf: tfLabel, type: "DEMAND", label: `OB PISO ${tfLabel}`, top: Math.max(minBar.open, minBar.close), bottom: minBar.low });
+  }
+
+  // Filtrar las 2 zonas más cercanas relevantes (1 oferta arriba/actual y 1 demanda abajo/actual)
+  const supply = zones.filter(z => z.type === "SUPPLY").sort((a, b) => Math.abs((a.top + a.bottom)/2 - spot) - Math.abs((b.top + b.bottom)/2 - spot))[0];
+  const demand = zones.filter(z => z.type === "DEMAND").sort((a, b) => Math.abs((a.top + a.bottom)/2 - spot) - Math.abs((b.top + b.bottom)/2 - spot))[0];
+  const out = [];
+  if (supply) out.push({ ...supply, reacting: spot >= supply.bottom && spot <= supply.top });
+  if (demand) out.push({ ...demand, reacting: spot >= demand.bottom && spot <= demand.top });
+  return out;
+}
+
 async function fetchLiveCrypto(symbol, tf) {
   const spec = PAIRS[symbol];
   const interval = tf === "2m" ? "1m" : tf;
   const [rTick, rDepth, rKline, rTrades] = await Promise.all([
     fetch(`https://api.binance.com/api/v3/ticker/bookTicker?symbol=${symbol}`),
     fetch(`https://api.binance.com/api/v3/depth?symbol=${symbol}&limit=20`),
-    fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=20`),
+    fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=32`),
     fetch(`https://api.binance.com/api/v3/aggTrades?symbol=${symbol}&limit=40`)
   ]);
   const tick = await rTick.json();
@@ -258,37 +402,35 @@ async function fetchLiveCrypto(symbol, tf) {
   const ask = parseFloat(tick.askPrice);
   const spot = (bid + ask) / 2;
 
-  // Aggregate 2m if needed
-  let bars = klines.map(k => ({
+  let allBars = klines.map(k => ({
     open: parseFloat(k[1]), high: parseFloat(k[2]), low: parseFloat(k[3]), close: parseFloat(k[4]), vol: parseFloat(k[5])
   }));
   if (tf === "2m") {
     const agg = [];
-    for (let i = 0; i < bars.length; i += 2) {
-      const c = bars.slice(i, i + 2);
+    for (let i = 0; i < allBars.length; i += 2) {
+      const c = allBars.slice(i, i + 2);
       if (c.length) agg.push({
         open: c[0].open, high: Math.max(...c.map(x => x.high)),
         low: Math.min(...c.map(x => x.low)), close: c[c.length - 1].close,
         vol: c.reduce((s, x) => s + x.vol, 0)
       });
     }
-    bars = agg;
+    allBars = agg;
   }
-  bars = bars.slice(-6);
 
-  // Build limit order map from depth
+  const zones = detectZones(allBars, spot, tf);
+  const bars = allBars.slice(-6);
   const asks = depth.asks.slice(0, 8).map(a => ({ price: parseFloat(a[0]), qty: parseFloat(a[1]), side: "ASK" })).reverse();
   const bids = depth.bids.slice(0, 8).map(b => ({ price: parseFloat(b[0]), qty: parseFloat(b[1]), side: "BID" }));
 
-  // Build footprint levels per candle
   const candles = bars.map((b, idx) => {
-    const span = Math.max(spec.step * 3, b.high - b.low);
+    const span = Math.max(spec.step * 0.6, b.high - b.low);
     const step = span / 7;
     const levels = [];
     let cDelta = 0, cVol = 0, maxV = -1, poc = b.close;
     for (let i = 0; i < 7; i++) {
       const p = Number((b.high - i * step).toFixed(spec.digits));
-      const baseV = Math.max(1, Math.round((b.vol / 7) * (0.6 + Math.random() * 0.8)));
+      const baseV = Math.max(1, Math.round((b.vol / 7) * (0.65 + (Math.sin(i + idx) + 1) * 0.35)));
       const bullBias = b.close >= b.open ? 1.25 : 0.78;
       const askV = Math.round(baseV * bullBias);
       const bidV = Math.round(baseV / bullBias);
@@ -305,7 +447,147 @@ async function fetchLiveCrypto(symbol, tf) {
     return { name: idx === bars.length - 1 ? "T-0" : `T-${bars.length - 1 - idx}`, ...b, poc, delta: cDelta, totalVol: cVol, levels, isActive: idx === bars.length - 1 };
   });
 
-  return { symbol, spot, bid, ask, asks, bids, candles, tradesCount: trades.length };
+  return { symbol, spot, bid, ask, asks, bids, candles, zones, tradesCount: trades.length };
+}
+
+// Consulta MTF paralela (1m, 3m, 5m, 15m) para Ventana 2 y Ventana 3
+async function refreshMtf(force = false) {
+  const now = Date.now();
+  if (!force && STATE.mtfCache.symbol === STATE.symbol && (now - STATE.mtfCache.ts) < 5000) {
+    renderMtfViews();
+    return;
+  }
+  const tfs = ["1m", "3m", "5m", "15m"];
+  const spot = STATE.lastData ? STATE.lastData.spot : PAIRS[STATE.symbol].fallback;
+  try {
+    const resList = await Promise.all(tfs.map(tf =>
+      fetch(`https://api.binance.com/api/v3/klines?symbol=${STATE.symbol}&interval=${tf}&limit=24`).then(r => r.json())
+    ));
+    const items = tfs.map((tf, i) => {
+      const bars = resList[i].map(k => ({
+        open: parseFloat(k[1]), high: parseFloat(k[2]), low: parseFloat(k[3]), close: parseFloat(k[4]), vol: parseFloat(k[5])
+      }));
+      const last6 = bars.slice(-6);
+      const last = last6[last6.length - 1];
+      const curSpot = last.close || spot;
+      const bullCount = last6.filter(b => b.close >= b.open).length;
+      const avgVol = last6.reduce((s, b) => s + b.vol, 0) / Math.max(1, last6.length);
+      const cvol = last.vol / Math.max(1e-6, avgVol);
+      const deltaEst = Math.round(last6.reduce((s, b) => s + (b.close >= b.open ? b.vol * 0.25 : -b.vol * 0.25), 0));
+      const zones = detectZones(bars, curSpot, tf);
+      const reactingZone = zones.find(z => z.reacting);
+      const trend = (last.close >= last.open && bullCount >= 3) ? "ALCISTA" : "BAJISTA";
+      let fase = cvol >= 1.25 ? `EXPANSIÓN ${trend}` : (cvol < 0.85 ? "ACUMULACIÓN" : "TRANSICIÓN");
+      if (reactingZone) fase = `⚡ REACCIÓN EN ${reactingZone.type === "SUPPLY" ? "OFERTA" : "DEMANDA"}`;
+      return { tf, spot: curSpot, last, trend, bullCount, cvol, deltaEst, zones, reactingZone, fase };
+    });
+    STATE.mtfCache = { ts: now, symbol: STATE.symbol, items };
+    renderMtfViews();
+  } catch (e) {
+    // mantener caché previo
+  }
+}
+
+function renderMtfViews() {
+  const items = STATE.mtfCache.items;
+  if (!items || !items.length) return;
+  const spec = PAIRS[STATE.symbol];
+  const d = spec.digits;
+
+  // Banner Confluencia MTF
+  const microBull = items.slice(0, 2).every(x => x.trend === "ALCISTA");
+  const macroBear = items.slice(2, 4).every(x => x.trend === "BAJISTA");
+  const supplyReact = items.find(x => x.reactingZone && x.reactingZone.type === "SUPPLY");
+  const demandReact = items.find(x => x.reactingZone && x.reactingZone.type === "DEMAND");
+
+  let verdict = "CONFLUENCIA MIXTA — Esperar ruptura limpia o absorción en muro.";
+  let vColor = "var(--cyan)";
+  if (supplyReact) {
+    verdict = `⚠️ REACCIÓN EN OFERTA (${supplyReact.tf}): Precio testeando caja roja ${supplyReact.reactingZone.bottom.toFixed(d)}–${supplyReact.reactingZone.top.toFixed(d)}. Buscar Icebergs/Absorción Vendedora.`;
+    vColor = "#FDA4AF";
+  } else if (demandReact) {
+    verdict = `🛡️ REACCIÓN EN DEMANDA (${demandReact.tf}): Precio defendiendo caja gris ${demandReact.reactingZone.bottom.toFixed(d)}–${demandReact.reactingZone.top.toFixed(d)}. Buscar Absorción Compradora.`;
+    vColor = "#00E68A";
+  } else if (microBull && macroBear) {
+    verdict = "⚡ RETROCESO ALCISTA EN 1m/3m CONTRA TENDENCIA BAJISTA 5m/15m — Vigilar rechazo en el siguiente OB Oferta.";
+    vColor = "#FACC15";
+  } else if (items.every(x => x.trend === "ALCISTA")) {
+    verdict = "✅ ALINEACIÓN ALCISTA COMPLETA (1m + 3m + 5m + 15m) — Priorizar Compras en pullbacks al POC/Demanda.";
+    vColor = "#00E68A";
+  } else if (items.every(x => x.trend === "BAJISTA")) {
+    verdict = "🔻 ALINEACIÓN BAJISTA COMPLETA (1m + 3m + 5m + 15m) — Priorizar Ventas en retesteos a Oferta.";
+    vColor = "#FF3B5C";
+  }
+
+  document.getElementById("mtfSummaryBanner").innerHTML =
+    `<span style="color:${vColor};font-weight:700;">${verdict}</span><span style="color:var(--dim);">Par: ${STATE.symbol}</span>`;
+  document.getElementById("mtfTimestamp").textContent = `Actualizado ${new Date().toTimeString().slice(0, 8)}`;
+
+  // 4 Tarjetas MTF (1m, 3m, 5m, 15m)
+  document.getElementById("mtfCardsGrid").innerHTML = items.map(it => {
+    const tCol = it.trend === "ALCISTA" ? "var(--green)" : "var(--red)";
+    const zHtml = it.zones.map(z => `
+      <div class="zone-pill ${z.type === "SUPPLY" ? "zone-supply" : "zone-demand"}">
+        <span>${z.label}</span>
+        <strong>${z.bottom.toFixed(d)} – ${z.top.toFixed(d)} ${z.reacting ? "⚡ REACCIONANDO" : ""}</strong>
+      </div>`).join("");
+    return `
+      <div class="mtf-card" onclick="setTf('${it.tf}'); setWindow('FOOTPRINT');">
+        <div class="mtf-card-top">
+          <strong style="font-size:14px;color:#fff;">TEMPORALIDAD ${it.tf}</strong>
+          <span style="color:${tCol};font-weight:700;">${it.trend} (${it.bullCount}/6 velas verdes)</span>
+        </div>
+        <div class="mtf-kv">
+          <div class="kv-box"><div style="color:var(--dim);font-size:9px;">CVOL FUERZA</div><strong style="color:var(--cyan);">${it.cvol.toFixed(2)}x</strong></div>
+          <div class="kv-box"><div style="color:var(--dim);font-size:9px;">CVD EST (6V)</div><strong style="color:${it.deltaEst>=0?'var(--green)':'var(--red)'};">${it.deltaEst>=0?'+':''}${it.deltaEst}</strong></div>
+          <div class="kv-box"><div style="color:var(--dim);font-size:9px;">FASE / ESTADO</div><strong style="color:var(--amber);">${it.fase}</strong></div>
+          <div class="kv-box"><div style="color:var(--dim);font-size:9px;">CIERRE ACTUAL</div><strong>$${it.spot.toFixed(d)}</strong></div>
+        </div>
+        ${zHtml}
+      </div>`;
+  }).join("");
+
+  // Ventana 3: Tabla consolidada de Zonas + Plan Icebergs
+  const allZones = items.flatMap(it => it.zones).sort((a, b) => b.top - a.top);
+  const curSpot = STATE.lastData ? STATE.lastData.spot : items[0].spot;
+  document.getElementById("zonesCountBadge").textContent = `${allZones.length} zonas MTF activas`;
+  document.getElementById("zonesTableBody").innerHTML = `
+    <div class="z-table-head"><div>TF</div><div>TIPO ZONA</div><div>RANGO ($)</div><div>DISTANCIA</div><div>ESTADO</div></div>
+    ${allZones.map(z => {
+      const mid = (z.top + z.bottom) / 2;
+      const dist = mid - curSpot;
+      const distPct = ((dist / curSpot) * 100).toFixed(2);
+      const isSup = z.type === "SUPPLY";
+      return `
+        <div class="z-table-row" style="background:${z.reacting ? 'rgba(250,204,21,0.12)' : 'transparent'};">
+          <strong style="color:var(--cyan);">${z.tf}</strong>
+          <span style="color:${isSup ? '#FDA4AF' : '#E2E8F0'};font-weight:700;">${isSup ? '🔴 OFERTA OB/FVG' : '⬜ DEMANDA OB/FVG'}</span>
+          <span>${z.bottom.toFixed(d)} – ${z.top.toFixed(d)}</span>
+          <span style="color:${dist >= 0 ? 'var(--green)' : 'var(--red)'};">${dist >= 0 ? '+' : ''}${distPct}%</span>
+          <strong style="color:${z.reacting ? '#FACC15' : 'var(--dim)'};">${z.reacting ? '⚡ REACCIONANDO AHORA' : 'Pendiente / Imán'}</strong>
+        </div>`;
+    }).join("")}
+  `;
+
+  if (STATE.lastData && STATE.lastData.signal) {
+    const sig = STATE.lastData.signal;
+    const active = STATE.lastData.candles[STATE.lastData.candles.length - 1];
+    const iceLevels = active.levels.filter(l => l.isIceberg || l.isAbs);
+    document.getElementById("icebergsPlanBody").innerHTML = `
+      <div style="margin-bottom:10px;padding:8px;border-radius:6px;background:#131A29;border:1px solid ${sig.entrySide==='COMPRA'?'#00E68A':'#FF3B5C'};">
+        <div style="font-size:12px;font-weight:700;color:${sig.entrySide==='COMPRA'?'#00E68A':'#FF3B5C'};">▶ PLAN ${sig.entrySide} (${STATE.tf})</div>
+        <div style="margin-top:4px;">Entrada: <strong>$${sig.entryPrice.toFixed(d)}</strong> · ETA Muro: <strong>~${sig.etaTxt}</strong></div>
+        <div style="margin-top:3px;color:var(--cyan);">TP1: $${sig.tp1.toFixed(d)} · TP2: $${sig.tp2.toFixed(d)} · TP3: $${sig.tp3.toFixed(d)}</div>
+        <div style="margin-top:3px;color:var(--amber);">Techo ASK: $${sig.askWallPrice.toFixed(d)} | Piso BID: $${sig.bidWallPrice.toFixed(d)}</div>
+      </div>
+      <div style="color:var(--muted);margin-bottom:6px;font-weight:700;">NIVELES ICEBERG / ABSORCIÓN EN VELA T-0 (${STATE.tf}):</div>
+      ${iceLevels.length ? iceLevels.map(l => `
+        <div style="padding:5px 8px;margin-bottom:4px;border-radius:4px;background:#111827;border:1px solid #1E293B;display:flex;justify-content:space-between;">
+          <span>$${l.price.toFixed(d)} · ${l.bidV}x${l.askV} (${l.nOrd}O)</span>
+          <strong style="color:${l.isAbs?'#FACC15':'#38BDF8'};">${l.isAbs?'ABSORCIÓN ':''}${l.isIceberg?'🧊 ICEBERG':''}</strong>
+        </div>`).join("") : '<div style="color:var(--dim);">Sin Icebergs confirmados en esta vela T-0 todavía.</div>'}
+    `;
+  }
 }
 
 function renderAll(data) {
@@ -318,7 +600,16 @@ function renderAll(data) {
   const absCount = active.levels.filter(l => l.isAbs).length;
   document.getElementById("absBadge").textContent = absCount > 0 ? `ABSORCIÓN DETECTADA (${absCount} NIV)` : "FLUJO NORMAL";
 
-  // CVD (suma Delta T-5..T-0), Control Reciente (T-2..T-0 vs T-5..T-3), CVOL, Fase AMD, ETA y Punto de Entrada
+  const reacting = data.zones.find(z => z.reacting);
+  const rBadge = document.getElementById("reactionBadge");
+  if (reacting) {
+    rBadge.textContent = `⚡ REACCIONANDO EN ${reacting.label} (${reacting.bottom.toFixed(spec.digits)}–${reacting.top.toFixed(spec.digits)})`;
+    rBadge.style.color = reacting.type === "SUPPLY" ? "#FDA4AF" : "#00E68A";
+  } else {
+    rBadge.textContent = `ZONAS ${STATE.tf} ACTIVAS: ${data.zones.length}`;
+    rBadge.style.color = "var(--amber)";
+  }
+
   const cvd = data.candles.reduce((s, c) => s + c.delta, 0);
   const earlyDelta = data.candles.slice(0, 3).reduce((s, c) => s + c.delta, 0);
   const recentDelta = data.candles.slice(-3).reduce((s, c) => s + c.delta, 0);
@@ -339,7 +630,6 @@ function renderAll(data) {
   const avgRange = data.candles.reduce((s, c) => s + Math.max(spec.step * 0.4, c.high - c.low), 0) / Math.max(1, data.candles.length);
   const speedPerMin = avgRange / tfMin;
 
-  // Muros estructurales reales (ASK = Techo / Resistencia, BID = Piso / Soporte)
   const askWall = data.asks.reduce((best, r) => (r.qty > best.qty ? r : best), data.asks[0]);
   const bidWall = data.bids.reduce((best, r) => (r.qty > best.qty ? r : best), data.bids[0]);
   const techoEstructural = Math.max(askWall.price, ...data.candles.map(c => c.high));
@@ -351,7 +641,6 @@ function renderAll(data) {
   const etaMin = Math.max(1.0, distTarget / Math.max(1e-8, speedPerMin));
   const etaTxt = `${etaMin.toFixed(1)} min`;
 
-  // TP1, TP2, TP3 basados en estructura e Icebergs
   const dir = buyersTakingControl ? 1 : -1;
   const tp1 = Number((entryPrice + dir * avgRange * 0.50).toFixed(spec.digits));
   const tp2 = Number((entryPrice + dir * avgRange * 1.00).toFixed(spec.digits));
@@ -372,7 +661,8 @@ function renderAll(data) {
     `Control: ${controlSide} (Reciente ${recentDelta >= 0 ? "+" : ""}${recentDelta} vs Previo ${earlyDelta >= 0 ? "+" : ""}${earlyDelta})`;
 
   renderHeatmap(data, spec);
-  drawCanvas(data, spec);
+  if (STATE.win === "FOOTPRINT") drawCanvas(data, spec);
+  else renderMtfViews();
 }
 
 function renderHeatmap(data, spec) {
@@ -405,13 +695,13 @@ const canvas = document.getElementById("fpCanvas");
 const ctx = canvas.getContext("2d");
 function resize() {
   const w = document.getElementById("wrap");
-  if (!w) return;
+  if (!w || !w.clientWidth) return;
   const dpr = window.devicePixelRatio || 1;
   canvas.width = w.clientWidth * dpr;
   canvas.height = w.clientHeight * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-window.addEventListener("resize", () => { resize(); if (STATE.lastData) renderAll(STATE.lastData); });
+window.addEventListener("resize", () => { resize(); if (STATE.lastData && STATE.win === "FOOTPRINT") renderAll(STATE.lastData); });
 
 function drawCanvas(data, spec) {
   const wrap = document.getElementById("wrap");
@@ -423,18 +713,34 @@ function drawCanvas(data, spec) {
 
   let pMin = Infinity, pMax = -Infinity;
   data.candles.forEach(c => { pMin = Math.min(pMin, c.low); pMax = Math.max(pMax, c.high); });
-  const span = Math.max(spec.step, pMax - pMin);
+  const span = Math.max(spec.step * 0.8, pMax - pMin);
   pMin -= span * 0.08; pMax += span * 0.08;
   const padL = 10, padR = 76, padT = 18, padB = 54;
   const cW = W - padL - padR, cH = H - padT - padB;
   const py = p => padT + ((pMax - p) / (pMax - pMin)) * cH;
+
+  // 0. Zonas de Reacción OB/FVG de fondo (Roja = Oferta, Gris = Demanda como en TradingView)
+  (data.zones || []).forEach(z => {
+    const yTop = Math.max(padT, Math.min(H - padB, py(z.top)));
+    const yBot = Math.max(padT, Math.min(H - padB, py(z.bottom)));
+    const hBox = Math.max(8, yBot - yTop);
+    ctx.fillStyle = z.type === "SUPPLY" ? "rgba(255,59,92,0.13)" : "rgba(148,163,184,0.14)";
+    ctx.fillRect(padL, yTop, cW, hBox);
+    ctx.strokeStyle = z.type === "SUPPLY" ? "rgba(255,59,92,0.45)" : "rgba(148,163,184,0.45)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(padL, yTop, cW, hBox);
+    ctx.fillStyle = z.type === "SUPPLY" ? "#FDA4AF" : "#CBD5E1";
+    ctx.font = "9.5px 'JetBrains Mono', monospace";
+    ctx.textAlign = "right";
+    ctx.fillText(`${z.label}${z.reacting ? " ⚡REACCIÓN" : ""}`, W - padR - 6, yTop + 10);
+  });
 
   // Grid
   ctx.font = "10px 'JetBrains Mono', monospace";
   for (let i = 0; i <= 6; i++) {
     const p = pMin + ((pMax - pMin) * i) / 6;
     const y = Math.round(py(p)) + 0.5;
-    ctx.strokeStyle = "rgba(30,41,59,0.6)";
+    ctx.strokeStyle = "rgba(30,41,59,0.55)";
     ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
     ctx.fillStyle = "#64748B"; ctx.textAlign = "left";
     ctx.fillText(p.toFixed(spec.digits), W - padR + 5, y + 3);
@@ -447,7 +753,7 @@ function drawCanvas(data, spec) {
     const bull = c.close >= c.open;
     const ohColor = bull ? "#00E68A" : "#FF3B5C";
 
-    // 1. Vela Normal OHLC Japonesa al lado izquierdo de la vela Footprint
+    // 1. Vela Normal OHLC Japonesa
     const candleX = colLeft + Math.max(14, colW * 0.14);
     const bodyW = Math.min(14, Math.max(8, colW * 0.08));
     ctx.strokeStyle = ohColor;
@@ -457,7 +763,7 @@ function drawCanvas(data, spec) {
     ctx.fillStyle = ohColor;
     ctx.fillRect(candleX - bodyW / 2, Math.min(yO, yC), bodyW, Math.max(3, Math.abs(yC - yO)));
 
-    // 2. Vela Footprint X-Ray al lado derecho
+    // 2. Vela Footprint X-Ray
     const cx = colLeft + colW * 0.58;
     const boxW = Math.min(142, Math.max(88, colW * 0.68));
     const rowH = Math.max(12, Math.min(20, cH / 10.5));
@@ -488,19 +794,16 @@ function drawCanvas(data, spec) {
     ctx.fillText(`Δ:${c.delta >= 0 ? "+" : ""}${c.delta}`, cx, H - 8);
   });
 
-  // 3. Línea de Punto de Entrada (COMPRA/VENTA) y Muro Objetivo en el gráfico
+  // 3. Línea de Entrada + Muros Estructurales ASK & BID
   if (data.signal) {
     const sig = data.signal;
     const yEntry = Math.max(padT + 8, Math.min(H - padB - 8, py(sig.entryPrice)));
     const entryCol = sig.entrySide === "COMPRA" ? "#00E68A" : "#FF3B5C";
     ctx.save();
-    ctx.strokeStyle = entryCol;
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = entryCol; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
     ctx.beginPath(); ctx.moveTo(padL, yEntry); ctx.lineTo(W - padR, yEntry); ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = entryCol;
-    ctx.textAlign = "right";
+    ctx.fillStyle = entryCol; ctx.textAlign = "right";
     ctx.fillText(`▶ ENTRADA ${sig.entrySide}: ${sig.entryPrice.toFixed(spec.digits)}`, W - padR - 6, yEntry - 6);
 
     const yAsk = Math.max(padT + 12, Math.min(H - padB - 12, py(sig.askWallPrice)));
@@ -527,14 +830,21 @@ canvas.addEventListener("mousemove", ev => {
     <div style="color:var(--cyan);font-weight:700;">${hit.c} · ${hit.price.toFixed(d)}</div>
     <div>Bid x Ask: <strong>${hit.bidV} x ${hit.askV}</strong></div>
     <div>#ORD: <strong>${hit.nOrd}</strong> · Límite Agregada: <strong>${hit.limQty}</strong></div>
-    <div>Delta Nivel: <strong style="color:${hit.delta>=0?'var(--green)':'var(--red)'}">${hit.delta>=0?'+':''}${hit.delta}</strong>${hit.isAbs?' · <span style="color:var(--amber)">ABSORCIÓN</span>':''}</div>
+    <div>Delta Nivel: <strong style="color:${hit.delta>=0?'var(--green)':'var(--red)'}">${hit.delta>=0?'+':''}${hit.delta}</strong>${hit.isAbs?' · <span style="color:#FACC15">ABSORCIÓN</span>':''}${hit.isIceberg?' · <span style="color:#38BDF8">🧊 ICEBERG</span>':''}</div>
   `;
   tip.style.left = Math.min(r.width - 190, mx + 12) + "px";
   tip.style.top = Math.max(8, my - 20) + "px";
   tip.style.display = "block";
 });
 canvas.addEventListener("mouseleave", () => document.getElementById("tip").style.display = "none");
-window.addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); togglePause(); } });
+
+window.addEventListener("keydown", e => {
+  if (e.code === "Space") { e.preventDefault(); togglePause(); }
+  else if (e.key.toUpperCase() === "V") {
+    const order = ["FOOTPRINT", "MTF", "ZONES"];
+    setWindow(order[(order.indexOf(STATE.win) + 1) % order.length]);
+  }
+});
 
 async function refresh(force = false) {
   if (STATE.paused && !force) return;
@@ -544,6 +854,7 @@ async function refresh(force = false) {
     STATE.lastData = data;
     document.getElementById("feedBadge").textContent = `BINANCE LIVE · ${Math.round(performance.now() - t0)}ms`;
     renderAll(data);
+    if (STATE.win !== "FOOTPRINT") refreshMtf(false);
   } catch (e) {
     document.getElementById("feedBadge").textContent = "BINANCE RECONNECTING...";
   }
@@ -551,7 +862,7 @@ async function refresh(force = false) {
 
 resize();
 refresh(true);
-setInterval(() => refresh(false), 1500);
+setInterval(() => refresh(false), 1800);
 </script>
 </body>
 </html>
