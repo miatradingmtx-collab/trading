@@ -255,12 +255,12 @@ YF_TICKERS = {
 }
 
 FALLBACK_PRICES = {
-    "XAUUSD": 3898.60,
-    "EURUSD": 1.10630,
-    "GBPUSD": 1.32330,
-    "GBPJPY": 211.470,
-    "AUDUSD": 0.67920,
-    "NZDCAD": 0.78970
+    "XAUUSD": 3687.40,
+    "EURUSD": 1.07620,
+    "GBPUSD": 1.29095,
+    "GBPJPY": 208.650,
+    "AUDUSD": 0.65025,
+    "NZDCAD": 0.77100
 }
 
 INSTRUMENT_SPECS = {
@@ -350,18 +350,35 @@ def get_market_data(symbol="EURUSD", override_price=None):
     if override_price is not None and override_price > 0:
         return float(override_price), specs
 
-    # 1. Upstash Redis (cache_trading_matrix o cache_mt5)
-    try:
-        r = requests.get(f"{UPSTASH_URL}/get/cache_trading_matrix", headers=headers, timeout=1.2)
-        if r.status_code == 200 and r.json().get("result"):
-            m = json.loads(r.json()["result"])
-            if isinstance(m, dict) and sym in m and m[sym].get("current_price"):
-                cp = float(m[sym]["current_price"])
-                if cp > 0:
-                    return cp, specs
-    except Exception:
-        pass
+    # 1. Swissquote BBO Spot / Gold-API (homologado en tiempo real con TradingView Spot)
+    sq_map = {
+        "XAUUSD": "XAU/USD", "EURUSD": "EUR/USD", "GBPUSD": "GBP/USD",
+        "AUDUSD": "AUD/USD", "GBPJPY": "GBP/JPY", "NZDCAD": "NZD/CAD"
+    }
+    if sym in sq_map:
+        try:
+            r_sq = requests.get(f"https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/{sq_map[sym]}", timeout=1.5)
+            if r_sq.status_code == 200:
+                arr = r_sq.json()
+                if isinstance(arr, list) and arr and arr[0].get("spreadProfilePrices"):
+                    p0 = arr[0]["spreadProfilePrices"][0]
+                    b_v, a_v = float(p0.get("bid") or 0), float(p0.get("ask") or 0)
+                    if b_v > 0 and a_v > 0:
+                        return round((b_v + a_v) / 2.0, specs["digits"]), specs
+        except Exception:
+            pass
 
+    if sym == "XAUUSD":
+        try:
+            r_g = requests.get("https://api.gold-api.com/price/XAU", timeout=1.5)
+            if r_g.status_code == 200:
+                gp = float(r_g.json().get("price") or 0)
+                if gp > 0:
+                    return round(gp, specs["digits"]), specs
+        except Exception:
+            pass
+
+    # 2. Upstash Redis (cache_mt5 feed en vivo)
     try:
         r2 = requests.get(f"{UPSTASH_URL}/get/cache_mt5", headers=headers, timeout=1.2)
         if r2.status_code == 200 and r2.json().get("result"):
@@ -374,7 +391,7 @@ def get_market_data(symbol="EURUSD", override_price=None):
     except Exception:
         pass
 
-    # 2. Yahoo Finance Direct REST (rápido, sin overhead ni errores de yfinance)
+    # 3. Yahoo Finance Direct REST (rápido, sin overhead ni errores de yfinance)
     yf_sym = YF_TICKERS.get(sym)
     if yf_sym:
         try:
@@ -388,8 +405,8 @@ def get_market_data(symbol="EURUSD", override_price=None):
         except Exception:
             pass
 
-    # 3. Fallback canónico
-    base = FALLBACK_PRICES.get(sym, 1.12040)
+    # 4. Fallback canónico
+    base = FALLBACK_PRICES.get(sym, 1.07620)
     return base, specs
 
 # Estado de microestructura y cruces para animación intermitente
