@@ -3940,12 +3940,12 @@ def get_atlas_dom_data(symbol: str = "EURUSD", timeframe: str = "1H", step_price
         tf = "1H"
 
     specs_map = {
-        "EURUSD": {"digits": 5, "pip": 0.0001, "unit": "pips", "default_step": 0.00020, "fallback": 1.10630, "mult": 100000},
-        "GBPUSD": {"digits": 5, "pip": 0.0001, "unit": "pips", "default_step": 0.00020, "fallback": 1.32330, "mult": 100000},
-        "AUDUSD": {"digits": 5, "pip": 0.0001, "unit": "pips", "default_step": 0.00020, "fallback": 0.67920, "mult": 100000},
-        "GBPJPY": {"digits": 3, "pip": 0.01, "unit": "pips", "default_step": 0.030, "fallback": 211.470, "mult": 100000},
-        "XAUUSD": {"digits": 2, "pip": 1.0, "unit": "USD", "default_step": 0.50, "fallback": 3898.60, "mult": 100},
-        "NZDCAD": {"digits": 5, "pip": 0.0001, "unit": "pips", "default_step": 0.00020, "fallback": 0.78970, "mult": 100000},
+        "EURUSD": {"digits": 5, "pip": 0.0001, "unit": "pips", "default_step": 0.00020, "fallback": 1.07620, "mult": 100000, "sq": "EUR/USD"},
+        "GBPUSD": {"digits": 5, "pip": 0.0001, "unit": "pips", "default_step": 0.00020, "fallback": 1.29095, "mult": 100000, "sq": "GBP/USD"},
+        "AUDUSD": {"digits": 5, "pip": 0.0001, "unit": "pips", "default_step": 0.00020, "fallback": 0.65025, "mult": 100000, "sq": "AUD/USD"},
+        "GBPJPY": {"digits": 3, "pip": 0.01, "unit": "pips", "default_step": 0.030, "fallback": 208.650, "mult": 100000, "sq": "GBP/JPY"},
+        "XAUUSD": {"digits": 2, "pip": 1.0, "unit": "USD", "default_step": 0.50, "fallback": 3687.40, "mult": 100, "sq": "XAU/USD"},
+        "NZDCAD": {"digits": 5, "pip": 0.0001, "unit": "pips", "default_step": 0.00020, "fallback": 0.77100, "mult": 100000, "sq": "NZD/CAD"},
     }
     sp = specs_map[sym]
     digits = sp["digits"]
@@ -3953,50 +3953,73 @@ def get_atlas_dom_data(symbol: str = "EURUSD", timeframe: str = "1H", step_price
     step = float(step_price) if step_price and step_price > 0 else sp["default_step"]
     step = max(step, 10 ** (-digits))
 
-    # 1. Precio & Spread en vivo desde Upstash Redis MGET (0 lecturas Firebase)
+    # 1. Precio & Spread Spot Homologado con TradingView (Swissquote BBO / Gold-API -> Upstash MT5 -> Yahoo Spot)
     spot = None
     live_bid = None
     live_ask = None
     feed_source = "FALLBACK CANÓNICO"
+    now_ts = _time.time()
 
-    try:
-        mget_url = f"{UPSTASH_URL}/mget/cache_mt5/cache_trading_matrix"
-        r_up = requests.get(mget_url, headers=UPSTASH_HEADERS, timeout=1.5)
-        if r_up.status_code == 200:
-            res_arr = r_up.json().get("result", [])
-            mt5_raw = res_arr[0] if len(res_arr) > 0 else None
-            mat_raw = res_arr[1] if len(res_arr) > 1 else None
-            if mt5_raw:
-                mt5_obj = json.loads(mt5_raw) if isinstance(mt5_raw, str) else mt5_raw
-                feed = mt5_obj.get("feed", {}) if isinstance(mt5_obj, dict) else {}
-                if isinstance(feed, dict) and sym in feed and isinstance(feed[sym], dict):
-                    b_val = float(feed[sym].get("bid") or 0)
-                    a_val = float(feed[sym].get("ask") or 0)
-                    if b_val > 0:
-                        live_bid = b_val
-                        live_ask = a_val if a_val > b_val else round(b_val + pip, digits)
-                        spot = round((live_bid + live_ask) / 2.0, digits)
-                        feed_source = "UPSTASH MT5 LIVE"
-                if spot is None and isinstance(mt5_obj, dict):
-                    for tick in mt5_obj.get("ticks_recientes", []):
-                        if str(tick.get("symbol", "")).upper().replace("-", "") == sym:
-                            b_val = float(tick.get("bid") or tick.get("price") or 0)
-                            a_val = float(tick.get("ask") or 0)
-                            if b_val > 0:
-                                live_bid = b_val
-                                live_ask = a_val if a_val > b_val else round(b_val + pip, digits)
-                                spot = round((live_bid + live_ask) / 2.0, digits)
-                                feed_source = "UPSTASH MT5 TICKS"
-                                break
-            if spot is None and mat_raw:
-                mat_obj = json.loads(mat_raw) if isinstance(mat_raw, str) else mat_raw
-                if isinstance(mat_obj, dict) and sym in mat_obj and mat_obj[sym].get("current_price"):
-                    cp = float(mat_obj[sym]["current_price"])
-                    if cp > 0:
-                        spot = cp
-                        feed_source = "UPSTASH MATRIX"
-    except Exception:
-        pass
+    spot_cache_key = f"SPOT_{sym}"
+    cached_spot = _ATLAS_CANDLE_CACHE.get(spot_cache_key)
+    if cached_spot and (now_ts - cached_spot["ts"]) < 1.5:
+        spot = cached_spot["spot"]
+        live_bid = cached_spot["bid"]
+        live_ask = cached_spot["ask"]
+        feed_source = cached_spot["src"]
+
+    if spot is None:
+        try:
+            sq_url = f"https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/{sp['sq']}"
+            r_sq = requests.get(sq_url, timeout=1.5)
+            if r_sq.status_code == 200:
+                sq_arr = r_sq.json()
+                if isinstance(sq_arr, list) and sq_arr:
+                    sp_prices = sq_arr[0].get("spreadProfilePrices", [])
+                    if sp_prices:
+                        b_val = float(sp_prices[0].get("bid") or 0)
+                        a_val = float(sp_prices[0].get("ask") or 0)
+                        if b_val > 0 and a_val > 0:
+                            live_bid = round(b_val, digits)
+                            live_ask = round(a_val, digits)
+                            spot = round((live_bid + live_ask) / 2.0, digits)
+                            feed_source = "SWISSQUOTE SPOT (TV SYNC)"
+        except Exception:
+            pass
+
+    if spot is None and sym == "XAUUSD":
+        try:
+            r_g = requests.get("https://api.gold-api.com/price/XAU", timeout=1.5)
+            if r_g.status_code == 200:
+                gp = float(r_g.json().get("price") or 0)
+                if gp > 0:
+                    spot = round(gp, digits)
+                    live_bid = round(spot - 0.14, digits)
+                    live_ask = round(spot + 0.14, digits)
+                    feed_source = "GOLD-API SPOT (TV SYNC)"
+        except Exception:
+            pass
+
+    if spot is None:
+        try:
+            mget_url = f"{UPSTASH_URL}/mget/cache_mt5/cache_trading_matrix"
+            r_up = requests.get(mget_url, headers=UPSTASH_HEADERS, timeout=1.5)
+            if r_up.status_code == 200:
+                res_arr = r_up.json().get("result", [])
+                mt5_raw = res_arr[0] if len(res_arr) > 0 else None
+                if mt5_raw:
+                    mt5_obj = json.loads(mt5_raw) if isinstance(mt5_raw, str) else mt5_raw
+                    feed = mt5_obj.get("feed", {}) if isinstance(mt5_obj, dict) else {}
+                    if isinstance(feed, dict) and sym in feed and isinstance(feed[sym], dict):
+                        b_val = float(feed[sym].get("bid") or 0)
+                        a_val = float(feed[sym].get("ask") or 0)
+                        if b_val > 0:
+                            live_bid = b_val
+                            live_ask = a_val if a_val > b_val else round(b_val + pip, digits)
+                            spot = round((live_bid + live_ask) / 2.0, digits)
+                            feed_source = "UPSTASH MT5 LIVE"
+        except Exception:
+            pass
 
     if spot is None:
         try:
@@ -4011,16 +4034,17 @@ def get_atlas_dom_data(symbol: str = "EURUSD", timeframe: str = "1H", step_price
         spot = sp["fallback"]
 
     if live_bid is None or live_ask is None:
-        spread_default = 0.25 if sym == "XAUUSD" else (0.015 if sym == "GBPJPY" else 0.00010)
+        spread_default = 0.28 if sym == "XAUUSD" else (0.015 if sym == "GBPJPY" else 0.00010)
         live_bid = round(spot - spread_default / 2.0, digits)
         live_ask = round(spot + spread_default / 2.0, digits)
+
+    _ATLAS_CANDLE_CACHE[spot_cache_key] = {"ts": now_ts, "spot": spot, "bid": live_bid, "ask": live_ask, "src": feed_source}
 
     real_spread_price = max(10 ** (-digits), round(live_ask - live_bid, digits))
     real_spread_units = round(real_spread_price / pip, 2)
 
     # 2. Velas reales cacheadas (TTL 15s) para X-Ray Footprint (T-3 .. T-0)
     cache_key = f"{sym}_{tf}"
-    now_ts = _time.time()
     raw_ohlc = []
     cached = _ATLAS_CANDLE_CACHE.get(cache_key)
     if cached and (now_ts - cached["ts"]) < 15.0:
@@ -4034,6 +4058,19 @@ def get_atlas_dom_data(symbol: str = "EURUSD", timeframe: str = "1H", step_price
                 _ATLAS_CANDLE_CACHE[cache_key] = {"ts": now_ts, "candles": raw_ohlc}
         except Exception:
             raw_ohlc = []
+
+    # Alinear velas (p. ej. GC=F futuros) al precio Spot real de TradingView cuando exista offset de contrato
+    if len(raw_ohlc) == 4 and abs(spot - float(raw_ohlc[-1]["close"])) > (step * 4.0):
+        basis_offset = spot - float(raw_ohlc[-1]["close"])
+        raw_ohlc = [
+            {
+                "open": float(rc["open"]) + basis_offset,
+                "high": float(rc["high"]) + basis_offset,
+                "low": float(rc["low"]) + basis_offset,
+                "close": float(rc["close"]) + basis_offset,
+            }
+            for rc in raw_ohlc
+        ]
 
     tf_mult = {"1H": 1.0, "2H": 1.8, "3H": 2.6, "4H": 3.8, "8H": 6.5}.get(tf, 1.0)
     best_bid_grid = round(math.floor(spot / step) * step, digits)

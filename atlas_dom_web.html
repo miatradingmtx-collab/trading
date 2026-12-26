@@ -711,12 +711,12 @@
 const OFFICIAL_PAIRS = ["EURUSD", "GBPUSD", "AUDUSD", "GBPJPY", "XAUUSD", "NZDCAD"];
 
 const PAIR_SPECS = {
-  EURUSD: { digits: 5, pipSize: 0.0001, unit: "pips", ticks: [1, 2, 5, 8], defaultTick: 2, contract: "CME 6E Euro FX Futures (125k EUR) & Proxy Globex", fallback: 1.10630, sandbox: false },
-  GBPUSD: { digits: 5, pipSize: 0.0001, unit: "pips", ticks: [1, 2, 5, 8], defaultTick: 2, contract: "CME 6B British Pound (62.5k GBP) & Proxy Globex", fallback: 1.32330, sandbox: false },
-  AUDUSD: { digits: 5, pipSize: 0.0001, unit: "pips", ticks: [1, 2, 5, 8], defaultTick: 2, contract: "CME 6A Australian Dollar (100k AUD) & Proxy Globex", fallback: 0.67920, sandbox: false },
-  GBPJPY: { digits: 3, pipSize: 0.01, unit: "pips", ticks: [1.5, 3.0, 6.0, 12.0], defaultTick: 3.0, contract: "CME 6B/6J Synthetic Cross G5 FX & Proxy Globex", fallback: 211.470, sandbox: false },
-  XAUUSD: { digits: 2, pipSize: 1.0, unit: "USD", ticks: [0.25, 0.50, 1.00, 2.00], defaultTick: 0.50, contract: "COMEX Gold Futures (GC · 100 oz) & Proxy Globex", fallback: 3898.60, sandbox: false },
-  NZDCAD: { digits: 5, pipSize: 0.0001, unit: "pips", ticks: [1, 2, 5, 8], defaultTick: 2, contract: "CME 6N/6C Sandbox Cross (Shadow Mode · 0 MT5)", fallback: 0.78970, sandbox: true }
+  EURUSD: { digits: 5, pipSize: 0.0001, unit: "pips", ticks: [1, 2, 5, 8], defaultTick: 2, contract: "CME 6E Euro FX Futures (125k EUR) & Proxy Globex", fallback: 1.07620, sandbox: false },
+  GBPUSD: { digits: 5, pipSize: 0.0001, unit: "pips", ticks: [1, 2, 5, 8], defaultTick: 2, contract: "CME 6B British Pound (62.5k GBP) & Proxy Globex", fallback: 1.29095, sandbox: false },
+  AUDUSD: { digits: 5, pipSize: 0.0001, unit: "pips", ticks: [1, 2, 5, 8], defaultTick: 2, contract: "CME 6A Australian Dollar (100k AUD) & Proxy Globex", fallback: 0.65025, sandbox: false },
+  GBPJPY: { digits: 3, pipSize: 0.01, unit: "pips", ticks: [1.5, 3.0, 6.0, 12.0], defaultTick: 3.0, contract: "CME 6B/6J Synthetic Cross G5 FX & Proxy Globex", fallback: 208.650, sandbox: false },
+  XAUUSD: { digits: 2, pipSize: 1.0, unit: "USD", ticks: [0.25, 0.50, 1.00, 2.00], defaultTick: 0.50, contract: "COMEX Gold Futures (GC · 100 oz) & Spot Pepperstone Sync", fallback: 3687.40, sandbox: false },
+  NZDCAD: { digits: 5, pipSize: 0.0001, unit: "pips", ticks: [1, 2, 5, 8], defaultTick: 2, contract: "CME 6N/6C Sandbox Cross (Shadow Mode · 0 MT5)", fallback: 0.77100, sandbox: true }
 };
 
 const TIMEFRAMES = ["1H", "2H", "3H", "4H", "8H"];
@@ -1068,8 +1068,121 @@ function updateDynamicMicrostructure(payload) {
 }
 
 // ============================================================================
-// DATA FETCH + CLIENT FALLBACK (WORKS BOTH IN RAILWAY AND OFFLINE FILE://)
+// DATA FETCH + SERVERLESS TRADINGVIEW-SYNCED SPOT FEEDS (GITHUB PAGES + FILE://)
 // ============================================================================
+const DIRECT_OHLC_CACHE = {};
+
+async function fetchDirectSpotAndOhlc(symbol, timeframe) {
+  const spec = PAIR_SPECS[symbol];
+  const digits = spec.digits;
+  let spot = null, liveBid = null, liveAsk = null, source = "DIRECT SPOT TV-SYNC";
+  let rawOhlc = null;
+
+  try {
+    if (symbol === "XAUUSD") {
+      const r = await fetch("https://api.gold-api.com/price/XAU", { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.price > 0) {
+          spot = Number(Number(j.price).toFixed(digits));
+          liveBid = Number((spot - 0.14).toFixed(digits));
+          liveAsk = Number((spot + 0.14).toFixed(digits));
+          source = "GOLD-API SPOT (TV SYNC)";
+        }
+      }
+    } else if (["EURUSD", "GBPUSD", "AUDUSD"].includes(symbol)) {
+      const r = await fetch(`https://api.kraken.com/0/public/Ticker?pair=${symbol}`, { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        const key = Object.keys(j.result || {})[0];
+        if (key) {
+          const tick = j.result[key];
+          liveBid = Number(parseFloat(tick.b[0]).toFixed(digits));
+          liveAsk = Number(parseFloat(tick.a[0]).toFixed(digits));
+          spot = Number(((liveBid + liveAsk) / 2).toFixed(digits));
+          source = "KRAKEN SPOT BBO (TV SYNC)";
+        }
+      }
+    } else if (symbol === "GBPJPY") {
+      const r = await fetch("https://api.coinbase.com/v2/exchange-rates?currency=GBP", { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        const rate = parseFloat(j?.data?.rates?.JPY || 0);
+        if (rate > 0) {
+          spot = Number(rate.toFixed(digits));
+          liveBid = Number((spot - 0.008).toFixed(digits));
+          liveAsk = Number((spot + 0.008).toFixed(digits));
+          source = "COINBASE SPOT (TV SYNC)";
+        }
+      }
+    } else if (symbol === "NZDCAD") {
+      const r = await fetch("https://api.coinbase.com/v2/exchange-rates?currency=NZD", { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        const rate = parseFloat(j?.data?.rates?.CAD || 0);
+        if (rate > 0) {
+          spot = Number(rate.toFixed(digits));
+          liveBid = Number((spot - 0.00010).toFixed(digits));
+          liveAsk = Number((spot + 0.00010).toFixed(digits));
+          source = "COINBASE SANDBOX (TV SYNC)";
+        }
+      }
+    }
+  } catch (e) {
+    // Continúa a caché/fallback
+  }
+
+  // Velas reales cacheadas cada 15s (Kraken OHLC CORS *) para EURUSD, GBPUSD, AUDUSD y XAUUSD (XAUTUSD escalado al spot real)
+  const kPair = ["EURUSD", "GBPUSD", "AUDUSD"].includes(symbol) ? symbol : (symbol === "XAUUSD" ? "XAUTUSD" : null);
+  const cKey = `${symbol}_${timeframe}`;
+  const nowMs = Date.now();
+  if (kPair) {
+    if (DIRECT_OHLC_CACHE[cKey] && (nowMs - DIRECT_OHLC_CACHE[cKey].ts) < 15000) {
+      rawOhlc = DIRECT_OHLC_CACHE[cKey].candles;
+    } else {
+      try {
+        const tfHours = { "1H": 1, "2H": 2, "3H": 3, "4H": 4, "8H": 8 }[timeframe] || 1;
+        const rOhlc = await fetch(`https://api.kraken.com/0/public/OHLC?pair=${kPair}&interval=60`, { cache: "no-store" });
+        if (rOhlc.ok) {
+          const jOhlc = await rOhlc.json();
+          const resKey = Object.keys(jOhlc.result || {}).find(k => k !== "last");
+          if (resKey && Array.isArray(jOhlc.result[resKey])) {
+            const bars1h = jOhlc.result[resKey].slice(-36);
+            const agg = [];
+            for (let i = Math.max(0, bars1h.length - 4 * tfHours); i < bars1h.length; i += tfHours) {
+              const chunk = bars1h.slice(i, i + tfHours);
+              if (chunk.length > 0) {
+                agg.push({
+                  open: parseFloat(chunk[0][1]),
+                  high: Math.max(...chunk.map(x => parseFloat(x[2]))),
+                  low: Math.min(...chunk.map(x => parseFloat(x[3]))),
+                  close: parseFloat(chunk[chunk.length - 1][4])
+                });
+              }
+            }
+            rawOhlc = agg.slice(-4);
+            // Ajustar base XAUTUSD al spot real Gold-API si hay prima USDT
+            if (symbol === "XAUUSD" && spot && rawOhlc.length > 0) {
+              const offset = spot - rawOhlc[rawOhlc.length - 1].close;
+              rawOhlc = rawOhlc.map(b => ({
+                open: Number((b.open + offset).toFixed(digits)),
+                high: Number((b.high + offset).toFixed(digits)),
+                low: Number((b.low + offset).toFixed(digits)),
+                close: Number((b.close + offset).toFixed(digits))
+              }));
+            }
+            DIRECT_OHLC_CACHE[cKey] = { ts: nowMs, candles: rawOhlc };
+          }
+        }
+      } catch (e) {
+        rawOhlc = null;
+      }
+    }
+  }
+
+  return { spot, liveBid, liveAsk, source, rawOhlc };
+}
+
 async function fetchAndRender(force = false) {
   if (STATE.paused && !force) return;
   const spec = PAIR_SPECS[STATE.symbol];
@@ -1077,19 +1190,29 @@ async function fetchAndRender(force = false) {
   const t0 = performance.now();
 
   let payload = null;
-  try {
-    const url = `/api/atlas_dom_data?symbol=${encodeURIComponent(STATE.symbol)}&timeframe=${encodeURIComponent(STATE.timeframe)}&step_price=${stepPrice}`;
-    const res = await fetch(url, { cache: "no-store" });
-    if (res.ok) {
-      const json = await res.json();
-      if (json && json.status === "success") payload = json;
+  const host = window.location.hostname || "";
+  const isRailwayOrLocalApi = window.location.protocol.startsWith("http") &&
+    !host.endsWith("github.io") && !host.includes("githack") && !host.includes("htmlpreview");
+
+  if (isRailwayOrLocalApi) {
+    try {
+      const url = `/api/atlas_dom_data?symbol=${encodeURIComponent(STATE.symbol)}&timeframe=${encodeURIComponent(STATE.timeframe)}&step_price=${stepPrice}`;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 1800);
+      const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        const json = await res.json();
+        if (json && json.status === "success") payload = json;
+      }
+    } catch (e) {
+      // Railway en mantenimiento o offline -> conmuta automático a feeds CORS directos
     }
-  } catch (e) {
-    // Local file:// fallback below
   }
 
   if (!payload) {
-    payload = buildLocalFallbackPayload(STATE.symbol, STATE.timeframe, stepPrice);
+    const direct = await fetchDirectSpotAndOhlc(STATE.symbol, STATE.timeframe);
+    payload = buildLocalFallbackPayload(STATE.symbol, STATE.timeframe, stepPrice, direct);
   }
 
   const pingMs = Math.round(performance.now() - t0);
@@ -1100,24 +1223,29 @@ async function fetchAndRender(force = false) {
   renderAll(payload);
 }
 
-function buildLocalFallbackPayload(symbol, timeframe, stepPrice) {
+function buildLocalFallbackPayload(symbol, timeframe, stepPrice, direct = null) {
   const spec = PAIR_SPECS[symbol];
   const digits = spec.digits;
   const tfMult = { "1H": 1.0, "2H": 1.8, "3H": 2.6, "4H": 3.8, "8H": 6.5 }[timeframe] || 1.0;
-  const baseSpot = STATE.lastPayload && STATE.lastPayload.symbol === symbol
-    ? STATE.lastPayload.spot + (Math.random() - 0.5) * stepPrice * 0.45
-    : spec.fallback;
-  const spot = Number(baseSpot.toFixed(digits));
-  const spreadUnits = spec.unit === "USD" ? 0.25 : (symbol === "GBPJPY" ? 1.5 : 1.0);
-  const spreadPrice = spreadUnits * spec.pipSize;
-  const bestBid = quantize(Math.floor(spot / stepPrice) * stepPrice, stepPrice, digits);
-  const bestAsk = Number((bestBid + stepPrice).toFixed(digits));
+
+  let spot = direct && direct.spot ? direct.spot : (
+    STATE.lastPayload && STATE.lastPayload.symbol === symbol
+      ? Number((STATE.lastPayload.spot + (Math.random() - 0.5) * stepPrice * 0.25).toFixed(digits))
+      : spec.fallback
+  );
+  const spreadUnits = (direct && direct.liveBid && direct.liveAsk && direct.liveAsk > direct.liveBid)
+    ? Math.max(0.1, Number(((direct.liveAsk - direct.liveBid) / spec.pipSize).toFixed(2)))
+    : (spec.unit === "USD" ? 0.28 : (symbol === "GBPJPY" ? 1.5 : 1.0));
+  const bestBid = direct && direct.liveBid ? direct.liveBid : quantize(Math.floor(spot / stepPrice) * stepPrice, stepPrice, digits);
+  const bestAsk = direct && direct.liveAsk ? direct.liveAsk : Number((bestBid + stepPrice).toFixed(digits));
+  const gridBid = quantize(Math.floor(spot / stepPrice) * stepPrice, stepPrice, digits);
+  const gridAsk = Number((gridBid + stepPrice).toFixed(digits));
 
   const multUsd = symbol === "XAUUSD" ? 100 * spot : 100000;
   const asks = [], bids = [];
   let cumA = 0, cumB = 0;
   for (let k = 0; k < 8; k++) {
-    const pa = Number((bestAsk + k * stepPrice).toFixed(digits));
+    const pa = Number((gridAsk + k * stepPrice).toFixed(digits));
     const isWallA = k === 5;
     const qtyA = Number(((0.6 + k * 0.45 + (isWallA ? 4.2 : 0.3)) * tfMult * (0.9 + Math.random() * 0.2)).toFixed(3));
     cumA += qtyA;
@@ -1127,7 +1255,7 @@ function buildLocalFallbackPayload(symbol, timeframe, stepPrice) {
       v0_ask: Math.round(qtyA * 180), v1_bid: Math.round(qtyA * 70), is_wall: isWallA
     });
 
-    const pb = Number((bestBid - k * stepPrice).toFixed(digits));
+    const pb = Number((gridBid - k * stepPrice).toFixed(digits));
     const isWallB = k === 5;
     const qtyB = Number(((0.55 + k * 0.42 + (isWallB ? 4.4 : 0.3)) * tfMult * (0.9 + Math.random() * 0.2)).toFixed(3));
     cumB += qtyB;
@@ -1141,15 +1269,22 @@ function buildLocalFallbackPayload(symbol, timeframe, stepPrice) {
 
   const candles = [];
   const names = ["T-3", "T-2", "T-1", "T-0"];
+  const rawOhlc = direct && Array.isArray(direct.rawOhlc) && direct.rawOhlc.length === 4 ? direct.rawOhlc : null;
   names.forEach((nm, idx) => {
-    const cOpen = Number((bestBid + (idx - 2) * stepPrice).toFixed(digits));
-    const cClose = idx === 3 ? spot : Number((cOpen + (idx === 1 ? -2 : 2) * stepPrice).toFixed(digits));
-    const cHigh = Number((Math.max(cOpen, cClose) + 3 * stepPrice).toFixed(digits));
-    const cLow = Number((Math.min(cOpen, cClose) - 3 * stepPrice).toFixed(digits));
+    const cOpen = rawOhlc ? Number(rawOhlc[idx].open.toFixed(digits)) : Number((gridBid + (idx - 2) * stepPrice).toFixed(digits));
+    const cClose = idx === 3 ? spot : (rawOhlc ? Number(rawOhlc[idx].close.toFixed(digits)) : Number((cOpen + (idx === 1 ? -2 : 2) * stepPrice).toFixed(digits)));
+    const cHigh = rawOhlc ? Number(Math.max(rawOhlc[idx].high, cOpen, cClose).toFixed(digits)) : Number((Math.max(cOpen, cClose) + 3 * stepPrice).toFixed(digits));
+    const cLow = rawOhlc ? Number(Math.min(rawOhlc[idx].low, cOpen, cClose).toFixed(digits)) : Number((Math.min(cOpen, cClose) - 3 * stepPrice).toFixed(digits));
+    let cStep = stepPrice;
+    while (((Math.max(cStep * 4, cHigh - cLow)) / cStep) > 9.0) cStep = Number((cStep * 2.0).toFixed(digits));
+
     const levels = [];
     let cDelta = 0, cVol = 0, maxV = -1, pocStatic = cOpen;
-    for (let p = cHigh; p >= cLow - stepPrice * 0.2; p -= stepPrice) {
-      const pr = Number(p.toFixed(digits));
+    let pCur = Number((Math.ceil(cHigh / cStep) * cStep).toFixed(digits));
+    const pFlr = Number((Math.floor(cLow / cStep) * cStep).toFixed(digits));
+    let guard = 0;
+    while (pCur >= pFlr - cStep * 0.25 && guard < 12) {
+      const pr = Number(pCur.toFixed(digits));
       const v0 = Math.round((140 + Math.random() * 420) * tfMult);
       const v1 = Math.round((130 + Math.random() * 400) * tfMult);
       const n0 = Math.max(1, Math.round(v0 / (85 * tfMult) + Math.random() * 2));
@@ -1159,6 +1294,8 @@ function buildLocalFallbackPayload(symbol, timeframe, stepPrice) {
       cDelta += d; cVol += tot;
       if (tot > maxV) { maxV = tot; pocStatic = pr; }
       levels.push({ price: pr, v0_ask: v0, v1_bid: v1, n0_ask: n0, n1_bid: n1, delta: d, total: tot });
+      pCur = Number((pCur - cStep).toFixed(digits));
+      guard++;
     }
     candles.push({
       name: nm, open: cOpen, high: cHigh, low: cLow, close: cClose,
@@ -1171,7 +1308,7 @@ function buildLocalFallbackPayload(symbol, timeframe, stepPrice) {
   const tag = matchLots >= 12 ? "[BLOCK]" : (Math.random() > 0.7 ? "[SWEEP]" : "");
   const latest_match = {
     time: new Date().toTimeString().slice(0, 8),
-    price: isBuyMatch ? bestAsk : bestBid,
+    price: isBuyMatch ? gridAsk : gridBid,
     size: matchLots,
     side: isBuyMatch ? "BUY" : "SELL",
     orders: tag === "[BLOCK]" ? 1 : (1 + Math.floor(Math.random() * 4)),
@@ -1184,7 +1321,7 @@ function buildLocalFallbackPayload(symbol, timeframe, stepPrice) {
     status: "success",
     symbol,
     timeframe,
-    feed_source: "LOCAL FALLBACK SIM",
+    feed_source: direct && direct.spot ? direct.source : "LOCAL FALLBACK SIM",
     digits,
     unit: spec.unit,
     step_price: stepPrice,
