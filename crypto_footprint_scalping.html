@@ -178,9 +178,9 @@
   </main>
 
   <footer class="footer">
-    <span id="footerDiag">Diagnóstico: Esperando flujo de Binance Spot/Depth...</span>
+    <span id="footerDiag">Diagnóstico: Esperando flujo...</span>
+    <span id="entrySignalBadge" style="padding:2px 8px;border-radius:4px;font-weight:700;">ENTRADA: --</span>
     <span id="amdCvdCvol" style="color:var(--cyan);font-weight:700;">CVD: -- | CVOL: -- | FASE: -- | ETA MURO: --</span>
-    <span>Atajos: [Space] Pausa · Hover sobre vela para ver Bid/Ask, #ORD, Límite y Delta</span>
   </footer>
 
 <script>
@@ -318,29 +318,46 @@ function renderAll(data) {
   const absCount = active.levels.filter(l => l.isAbs).length;
   document.getElementById("absBadge").textContent = absCount > 0 ? `ABSORCIÓN DETECTADA (${absCount} NIV)` : "FLUJO NORMAL";
 
-  // CVD (suma Delta T-5..T-0), CVOL (fuerza relativa), Fase AMD y ETA al Muro
+  // CVD (suma Delta T-5..T-0), Control Reciente (T-2..T-0 vs T-5..T-3), CVOL, Fase AMD, ETA y Punto de Entrada
   const cvd = data.candles.reduce((s, c) => s + c.delta, 0);
+  const earlyDelta = data.candles.slice(0, 3).reduce((s, c) => s + c.delta, 0);
+  const recentDelta = data.candles.slice(-3).reduce((s, c) => s + c.delta, 0);
   const avgVol = data.candles.reduce((s, c) => s + c.totalVol, 0) / Math.max(1, data.candles.length);
   const cvolRatio = active.totalVol / Math.max(1, avgVol);
   const cvolTxt = cvolRatio >= 1.25 ? `${cvolRatio.toFixed(2)}x FUERTE` : (cvolRatio < 0.85 ? `${cvolRatio.toFixed(2)}x COMPRESIÓN` : `${cvolRatio.toFixed(2)}x NORMAL`);
 
+  const buyersTakingControl = (recentDelta > earlyDelta && (recentDelta > 0 || active.close >= active.open));
+  const controlSide = buyersTakingControl ? "COMPRADORES" : "VENDEDORES";
+  const entrySide = buyersTakingControl ? "COMPRA" : "VENTA";
+  const entryPrice = buyersTakingControl ? Number(data.bid.toFixed(spec.digits)) : Number(data.ask.toFixed(spec.digits));
+
   let fase = "ACUMULACIÓN";
   if (absCount > 0 && cvolRatio >= 1.0) fase = "MANIPULACIÓN / ABSORCIÓN";
-  else if (cvolRatio >= 1.25 && Math.abs(cvd) > 0) fase = cvd >= 0 ? "EXPANSIÓN ALCISTA" : "EXPANSIÓN BAJISTA";
+  else if (cvolRatio >= 1.25 && Math.abs(cvd) > 0) fase = buyersTakingControl ? "EXPANSIÓN ALCISTA" : "EXPANSIÓN BAJISTA";
 
   const tfMin = parseInt(STATE.tf) || 1;
   const avgRange = data.candles.reduce((s, c) => s + Math.max(spec.step * 0.2, c.high - c.low), 0) / Math.max(1, data.candles.length);
   const speedPerMin = avgRange / tfMin;
-  const targetWalls = cvd >= 0 ? data.asks : data.bids;
+  const targetWalls = buyersTakingControl ? data.asks : data.bids;
   const mainWall = targetWalls.reduce((best, r) => (r.qty > best.qty ? r : best), targetWalls[0]);
+  const wallSideLbl = buyersTakingControl ? "ASK" : "BID";
   const distWall = Math.abs(mainWall.price - data.spot);
-  const etaMin = Math.max(1, Math.round(distWall / Math.max(1e-8, speedPerMin)));
+  const etaMinRaw = distWall / Math.max(1e-8, speedPerMin);
+  const etaTxt = etaMinRaw < 1 ? `${Math.max(5, Math.round(etaMinRaw * 60))}s` : `${etaMinRaw.toFixed(1)} min`;
+
+  data.signal = { entrySide, entryPrice, wallPrice: mainWall.price, wallSideLbl, etaTxt, controlSide };
+
+  const entryEl = document.getElementById("entrySignalBadge");
+  entryEl.textContent = `ENTRADA ${entrySide}: $${entryPrice.toFixed(spec.digits)}`;
+  entryEl.style.background = buyersTakingControl ? "rgba(0,230,138,0.20)" : "rgba(255,59,92,0.20)";
+  entryEl.style.border = `1px solid ${buyersTakingControl ? "#00E68A" : "#FF3B5C"}`;
+  entryEl.style.color = buyersTakingControl ? "#00E68A" : "#FF3B5C";
 
   document.getElementById("amdCvdCvol").textContent =
-    `CVD(6V): ${cvd >= 0 ? "+" : ""}${cvd} | CVOL: ${cvolTxt} | FASE: ${fase} | ETA MURO (${mainWall.price.toFixed(spec.digits)}): ~${etaMin}m`;
+    `CVD(6V): ${cvd >= 0 ? "+" : ""}${cvd} | CVOL: ${cvolTxt} | FASE: ${fase} | ETA MURO ${wallSideLbl} (${mainWall.price.toFixed(spec.digits)}): ${etaTxt}`;
 
   document.getElementById("footerDiag").textContent =
-    `Control: ${cvd >= 0 ? "COMPRADOR" : "VENDEDOR"} | Delta T-0: ${active.delta >= 0 ? "+" : ""}${active.delta} | Heatmap ${STATE.lev}x`;
+    `Control: ${controlSide} (Reciente ${recentDelta >= 0 ? "+" : ""}${recentDelta} vs Previo ${earlyDelta >= 0 ? "+" : ""}${earlyDelta})`;
 
   renderHeatmap(data, spec);
   drawCanvas(data, spec);
@@ -396,7 +413,7 @@ function drawCanvas(data, spec) {
   data.candles.forEach(c => { pMin = Math.min(pMin, c.low); pMax = Math.max(pMax, c.high); });
   const span = Math.max(spec.step, pMax - pMin);
   pMin -= span * 0.08; pMax += span * 0.08;
-  const padL = 10, padR = 72, padT = 18, padB = 48;
+  const padL = 10, padR = 76, padT = 18, padB = 54;
   const cW = W - padL - padR, cH = H - padT - padB;
   const py = p => padT + ((pMax - p) / (pMax - pMin)) * cH;
 
@@ -431,7 +448,7 @@ function drawCanvas(data, spec) {
     // 2. Vela Footprint X-Ray al lado derecho
     const cx = colLeft + colW * 0.58;
     const boxW = Math.min(142, Math.max(88, colW * 0.68));
-    const rowH = Math.max(13, Math.min(22, cH / 9.5));
+    const rowH = Math.max(12, Math.min(20, cH / 10.5));
 
     ctx.strokeStyle = ohColor;
     ctx.lineWidth = 1.2;
@@ -458,6 +475,33 @@ function drawCanvas(data, spec) {
     ctx.fillStyle = c.delta >= 0 ? "#00E68A" : "#FF3B5C";
     ctx.fillText(`Δ:${c.delta >= 0 ? "+" : ""}${c.delta}`, cx, H - 8);
   });
+
+  // 3. Línea de Punto de Entrada (COMPRA/VENTA) y Muro Objetivo en el gráfico
+  if (data.signal) {
+    const sig = data.signal;
+    const yEntry = Math.max(padT + 8, Math.min(H - padB - 8, py(sig.entryPrice)));
+    const entryCol = sig.entrySide === "COMPRA" ? "#00E68A" : "#FF3B5C";
+    ctx.save();
+    ctx.strokeStyle = entryCol;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, yEntry); ctx.lineTo(W - padR, yEntry); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = entryCol;
+    ctx.textAlign = "right";
+    ctx.fillText(`▶ ENTRADA ${sig.entrySide}: ${sig.entryPrice.toFixed(spec.digits)}`, W - padR - 6, yEntry - 6);
+
+    const yWall = Math.max(padT + 14, Math.min(H - padB - 14, py(sig.wallPrice)));
+    ctx.save();
+    ctx.strokeStyle = "#FACC15";
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(padL, yWall); ctx.lineTo(W - padR, yWall); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#FACC15";
+    ctx.textAlign = "left";
+    ctx.fillText(`🎯 MURO ${sig.wallSideLbl}: ${sig.wallPrice.toFixed(spec.digits)} (ETA ${sig.etaTxt})`, padL + 6, yWall + 11);
+  }
 }
 
 canvas.addEventListener("mousemove", ev => {
