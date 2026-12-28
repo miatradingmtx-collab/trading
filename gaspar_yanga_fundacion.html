@@ -600,6 +600,142 @@
     }
     .copy-btn:hover { background: var(--primary); color: #000; }
 
+    /* ==================== TARJETAS DINÁMICAS DE CAUSAS (CÓMO APOYAR) ==================== */
+    .cause-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.5rem;
+    }
+    .cause-filter-btn {
+      background: var(--surface-elevated);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.42rem 0.95rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .cause-filter-btn.active, .cause-filter-btn:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+    .causes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 2.25rem;
+    }
+    .cause-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .cause-card:hover, .cause-card.selected {
+      transform: translateY(-4px);
+      border-color: var(--border-strong);
+      box-shadow: 0 18px 36px rgba(229, 169, 60, 0.12);
+    }
+    .cause-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .cause-badge-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .cause-svg-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(229, 169, 60, 0.14);
+      border: 1px solid rgba(229, 169, 60, 0.35);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .cause-cat {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .cause-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .cause-card h4 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #fff;
+    }
+    .cause-card p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      flex: 1;
+      margin: 0;
+    }
+    .progress-row { display: grid; gap: 0.42rem; margin-top: 0.2rem; }
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #e5e7eb;
+    }
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cause-cta-btn {
+      width: 100%;
+      margin-top: 0.35rem;
+      padding: 0.72rem 1rem;
+      border-radius: 999px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .cause-cta-btn:hover, .cause-card.selected .cause-cta-btn {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #000;
+    }
+
+    @media (max-width: 1024px) {
+      .causes-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .causes-grid { grid-template-columns: 1fr; }
+    }
+
     /* ==================== FOOTER PRO MULTI-COLUMNA ==================== */
     .site-footer {
       background: #050608;
@@ -1414,31 +1550,148 @@
       </div>
     </section>
 
-    <!-- ==================== 7. DONACIÓN ==================== -->
+    <!-- ==================== 7. DONACIÓN (CAUSAS DINÁMICAS + TRANSFERENCIA) ==================== -->
     <section id="donacion" class="section">
       <div class="container">
         <div class="section-head-row reveal">
           <div>
-            <span class="section-kicker">SÚMATE HOY</span>
-            <h2>Donaciones · Tu Solidaridad Cambia Vidas</h2>
+            <span class="section-kicker">SÚMATE HOY · CÓMO APOYAR</span>
+            <h2>Donaciones · Elige una Causa Activa</h2>
           </div>
-          <p class="section-sub">Cada aportación económica, en especie o en voluntariado llega directamente a las familias.</p>
+          <p class="section-sub">Selecciona la causa que deseas impulsar o realiza tu aportación directa a la cuenta oficial.</p>
         </div>
 
-        <div class="action-hub">
-          <!-- Panel Izquierdo: Formas de apoyar + Selector interactivo -->
-          <div class="pro-panel reveal">
-            <h3>Elige cómo apoyar</h3>
-            <p class="panel-desc">Puedes sumarte de múltiples maneras o seleccionar un monto de referencia para tu transferencia.</p>
+        <!-- Filtros Dinámicos -->
+        <div class="cause-filters reveal" role="group" aria-label="Filtrar causas">
+          <button type="button" class="cause-filter-btn active" data-cfilter="all">Todas</button>
+          <button type="button" class="cause-filter-btn" data-cfilter="educacion">Educación</button>
+          <button type="button" class="cause-filter-btn" data-cfilter="salud">Salud</button>
+          <button type="button" class="cause-filter-btn" data-cfilter="campo">Campo</button>
+          <button type="button" class="cause-filter-btn" data-cfilter="solidaridad">Solidaridad</button>
+        </div>
 
-            <ul class="check-list">
-              <li>💰 Donaciones económicas, de acuerdo con tus posibilidades.</li>
-              <li>👕 Ropa y artículos en buen estado para quienes los necesiten.</li>
-              <li>📚 Materiales escolares y apoyo para la educación.</li>
-              <li>🌱 Materiales o herramientas para pequeños campesinos.</li>
-              <li>🩺 Colaboraciones médicas para consultas gratuitas.</li>
-              <li>🤝 Voluntariado: tu tiempo, conocimientos o trabajo.</li>
-            </ul>
+        <!-- Grid Dinámico de 6 Causas (estilo tarjetas con barra de avance e íconos SVG modernos) -->
+        <div class="causes-grid" id="causesGrid">
+          <article class="cause-card reveal selected" data-cat="educacion" data-cause="Kits Escolares Yanga 2026">
+            <div class="cause-top">
+              <div class="cause-badge-wrap">
+                <span class="cause-svg-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </span>
+                <span class="cause-cat">EDUCACIÓN</span>
+              </div>
+              <span class="cause-meta">164 / 200 kits</span>
+            </div>
+            <h4>Kits Escolares Yanga 2026</h4>
+            <p>Entrega de mochilas, cuadernos, materiales escolares y apoyo educativo para niñas y niños en comunidades rurales.</p>
+            <div class="progress-row">
+              <div class="progress-labels"><span>Avance</span><span>82%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:82%"></div></div>
+            </div>
+            <button type="button" class="cause-cta-btn" onclick="selectCause('Kits Escolares Yanga 2026', this)">Apoyar esta causa →</button>
+          </article>
+
+          <article class="cause-card reveal" data-cat="salud" data-cause="Brigada Visual y Médica">
+            <div class="cause-top">
+              <div class="cause-badge-wrap">
+                <span class="cause-svg-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </span>
+                <span class="cause-cat">SALUD</span>
+              </div>
+              <span class="cause-meta">136 / 200 consultas</span>
+            </div>
+            <h4>Brigada Visual y Médica</h4>
+            <p>Exámenes de la vista con la Dra. Adelaide, lentes graduados y consulta médica gratuita directamente en territorio.</p>
+            <div class="progress-row">
+              <div class="progress-labels"><span>Avance</span><span>68%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:68%"></div></div>
+            </div>
+            <button type="button" class="cause-cta-btn" onclick="selectCause('Brigada Visual y Médica', this)">Apoyar esta causa →</button>
+          </article>
+
+          <article class="cause-card reveal" data-cat="campo" data-cause="Herramientas para Pequeños Campesinos">
+            <div class="cause-top">
+              <div class="cause-badge-wrap">
+                <span class="cause-svg-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/><path d="M12 8a4 4 0 0 0-4-4H6v2a4 4 0 0 0 4 4"/><path d="M12 8a4 4 0 0 1 4-4h2v2a4 4 0 0 1-4 4"/></svg>
+                </span>
+                <span class="cause-cat">CAMPO</span>
+              </div>
+              <span class="cause-meta">37 / 50 familias</span>
+            </div>
+            <h4>Herramientas para Pequeños Campesinos</h4>
+            <p>Dotación de equipo agrícola básico y materiales para fortalecer el sustento y la autonomía de las familias rurales.</p>
+            <div class="progress-row">
+              <div class="progress-labels"><span>Avance</span><span>74%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:74%"></div></div>
+            </div>
+            <button type="button" class="cause-cta-btn" onclick="selectCause('Herramientas para Pequeños Campesinos', this)">Apoyar esta causa →</button>
+          </article>
+
+          <article class="cause-card reveal" data-cat="solidaridad" data-cause="Donaciones Económicas Directas">
+            <div class="cause-top">
+              <div class="cause-badge-wrap">
+                <span class="cause-svg-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                </span>
+                <span class="cause-cat">FONDO SOLIDARIO</span>
+              </div>
+              <span class="cause-meta">91% financiado</span>
+            </div>
+            <h4>Fondo de Apoyo y Defensa Comunitaria</h4>
+            <p>Aportaciones económicas según tus posibilidades para sostener asesoría jurídica, logística y atención a familias vulnerables.</p>
+            <div class="progress-row">
+              <div class="progress-labels"><span>Avance</span><span>91%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:91%"></div></div>
+            </div>
+            <button type="button" class="cause-cta-btn" onclick="selectCause('Fondo de Apoyo y Defensa Comunitaria', this)">Apoyar esta causa →</button>
+          </article>
+
+          <article class="cause-card reveal" data-cat="solidaridad" data-cause="Acopio de Ropa y Artículos">
+            <div class="cause-top">
+              <div class="cause-badge-wrap">
+                <span class="cause-svg-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                </span>
+                <span class="cause-cat">EN ESPECIE</span>
+              </div>
+              <span class="cause-meta">59% de meta</span>
+            </div>
+            <h4>Acopio de Ropa y Artículos Básicos</h4>
+            <p>Recepción de ropa y artículos en buen estado para entrega directa y documentada a hogares que más lo necesitan.</p>
+            <div class="progress-row">
+              <div class="progress-labels"><span>Avance</span><span>59%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:59%"></div></div>
+            </div>
+            <button type="button" class="cause-cta-btn" onclick="selectCause('Acopio de Ropa y Artículos Básicos', this)">Apoyar esta causa →</button>
+          </article>
+
+          <article class="cause-card reveal" data-cat="educacion" data-cause="Voluntariado y Talento Comunitario">
+            <div class="cause-top">
+              <div class="cause-badge-wrap">
+                <span class="cause-svg-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                <span class="cause-cat">VOLUNTARIADO</span>
+              </div>
+              <span class="cause-meta">38 / 50 voluntarios</span>
+            </div>
+            <h4>Voluntariado, Talleres y Mentoría</h4>
+            <p>Tu tiempo, conocimientos profesionales o trabajo comunitario también transforman vidas en nuestras jornadas y talleres.</p>
+            <div class="progress-row">
+              <div class="progress-labels"><span>Avance</span><span>76%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:76%"></div></div>
+            </div>
+            <button type="button" class="cause-cta-btn" onclick="selectCause('Voluntariado, Talleres y Mentoría', this)">Apoyar esta causa →</button>
+          </article>
+        </div>
+
+        <div class="action-hub" id="donate-checkout">
+          <!-- Panel Izquierdo: Selector interactivo vinculado a la causa -->
+          <div class="pro-panel reveal">
+            <h3>Configura tu Aportación</h3>
+            <p class="panel-desc">Causa seleccionada: <strong id="selected-cause" style="color:var(--primary);">Kits Escolares Yanga 2026</strong></p>
 
             <div class="freq-group" role="group" aria-label="Frecuencia de donación">
               <button type="button" class="freq-btn active" data-freq="Única">Única</button>
@@ -1454,7 +1707,7 @@
             <p class="selected-summary">
               Aportación <strong id="selected-freq">Única</strong>: <strong id="selected-amount" style="color:var(--primary);">$200 MXN</strong>
             </p>
-            <a id="donate-wa-btn" href="https://wa.me/525514010855?text=Hola%2C%20deseo%20realizar%20una%20donaci%C3%B3n%20%C3%9Anica%20de%20%24200%20MXN%20a%20Gaspar%20Yanga%20Fundaci%C3%B3n%2C%20A.C." target="_blank" rel="noopener" class="btn btn-primary btn-full">Confirmar apoyo por WhatsApp →</a>
+            <a id="donate-wa-btn" href="https://wa.me/525514010855?text=Hola%2C%20deseo%20apoyar%20la%20causa%20Kits%20Escolares%20Yanga%202026%20con%20una%20donaci%C3%B3n%20%C3%9Anica%20de%20%24200%20MXN." target="_blank" rel="noopener" class="btn btn-primary btn-full">Confirmar apoyo por WhatsApp →</a>
           </div>
 
           <!-- Panel Derecho: Datos Bancarios Oficiales BBVA Bancomer -->
@@ -1577,17 +1830,39 @@
   document.querySelectorAll(".drawer-link").forEach(a => a.addEventListener("click", () => setDrawer(false)));
   window.addEventListener("keydown", e => { if (e.key === "Escape") setDrawer(false); });
 
-  // 2. Hero Widget Tabs & Quick Amounts
+  // 2. Hero Widget Tabs, Filtros de Causas & Quick Amounts
   let currentFreq = "Única";
   let currentAmount = "200";
+  let currentCause = "Kits Escolares Yanga 2026";
 
   function syncDonationUI() {
     document.getElementById("selected-freq").textContent = currentFreq;
     document.getElementById("selected-amount").textContent = `$${Number(currentAmount).toLocaleString("es-MX")} MXN`;
+    const causeEl = document.getElementById("selected-cause");
+    if (causeEl) causeEl.textContent = currentCause;
     document.getElementById("hero-donate-go").textContent = `Continuar con $${Number(currentAmount).toLocaleString("es-MX")} MXN →`;
-    const msg = encodeURIComponent(`Hola, deseo realizar una donación ${currentFreq} de $${currentAmount} MXN a Gaspar Yanga Fundación, A.C.`);
+    const msg = encodeURIComponent(`Hola, deseo apoyar la causa "${currentCause}" con una donación ${currentFreq} de $${currentAmount} MXN a Gaspar Yanga Fundación, A.C.`);
     document.getElementById("donate-wa-btn").href = `https://wa.me/525514010855?text=${msg}`;
   }
+
+  function selectCause(causeName, btnEl) {
+    currentCause = causeName;
+    document.querySelectorAll(".cause-card").forEach(c => c.classList.remove("selected"));
+    btnEl?.closest(".cause-card")?.classList.add("selected");
+    syncDonationUI();
+    document.getElementById("donate-checkout")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  document.querySelectorAll(".cause-filter-btn").forEach(fBtn => {
+    fBtn.addEventListener("click", () => {
+      const cat = fBtn.dataset.cfilter;
+      document.querySelectorAll(".cause-filter-btn").forEach(b => b.classList.remove("active"));
+      fBtn.classList.add("active");
+      document.querySelectorAll("#causesGrid .cause-card").forEach(card => {
+        card.style.display = (cat === "all" || card.dataset.cat === cat) ? "flex" : "none";
+      });
+    });
+  });
 
   document.querySelectorAll(".widget-tab").forEach(tab => {
     tab.addEventListener("click", () => {
