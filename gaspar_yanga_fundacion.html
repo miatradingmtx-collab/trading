@@ -87,7 +87,38 @@
     .header-right {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.65rem;
+    }
+    .lang-switcher {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .lang-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      background: var(--surface-elevated);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.28rem 0.55rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .lang-btn.active, .lang-btn:hover {
+      color: #000;
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .flag-circle {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
     }
     .menu-toggle {
       display: inline-flex;
@@ -1012,17 +1043,45 @@
       </a>
 
       <nav class="nav-links" aria-label="Navegación principal">
-        <a href="#historia-yanga">Historia</a>
-        <a href="#continuacion-legado">Legado</a>
-        <a href="#mision">Visión y Misión</a>
-        <a href="#proyectos">Proyectos</a>
-        <a href="#galeria">Galería</a>
-        <a href="#quienes-somos">¿Quiénes Somos?</a>
-        <a href="#contacto">Contacto</a>
+        <a href="#historia-yanga" data-i18n="nav_history">Historia</a>
+        <a href="#continuacion-legado" data-i18n="nav_legacy">Legado</a>
+        <a href="#mision" data-i18n="nav_mission">Visión y Misión</a>
+        <a href="#proyectos" data-i18n="nav_projects">Proyectos</a>
+        <a href="#galeria" data-i18n="nav_gallery">Galería</a>
+        <a href="#quienes-somos" data-i18n="nav_about">¿Quiénes Somos?</a>
+        <a href="#contacto" data-i18n="nav_contact">Contacto</a>
       </nav>
 
       <div class="header-right">
-        <a href="#donacion" class="btn btn-white btn-sm header-cta">Donación</a>
+        <div class="lang-switcher" role="group" aria-label="Idioma">
+          <button type="button" class="lang-btn active" data-lang="es" title="Español">
+            <svg class="flag-circle" viewBox="0 0 24 24" aria-hidden="true">
+              <rect width="24" height="6" y="0" fill="#aa151b" />
+              <rect width="24" height="12" y="6" fill="#f1bf00" />
+              <rect width="24" height="6" y="18" fill="#aa151b" />
+            </svg>
+            <span>ESP</span>
+          </button>
+          <button type="button" class="lang-btn" data-lang="en" title="English">
+            <svg class="flag-circle" viewBox="0 0 24 24" aria-hidden="true">
+              <rect width="24" height="24" fill="#012169" />
+              <path d="M0 0L24 24M24 0L0 24" stroke="#fff" stroke-width="4" />
+              <path d="M0 0L24 24M24 0L0 24" stroke="#c8102e" stroke-width="2" />
+              <path d="M12 0V24M0 12H24" stroke="#fff" stroke-width="6" />
+              <path d="M12 0V24M0 12H24" stroke="#c8102e" stroke-width="3.5" />
+            </svg>
+            <span>ING</span>
+          </button>
+          <button type="button" class="lang-btn" data-lang="fr" title="Français">
+            <svg class="flag-circle" viewBox="0 0 24 24" aria-hidden="true">
+              <rect width="8" height="24" x="0" fill="#002395" />
+              <rect width="8" height="24" x="8" fill="#ffffff" />
+              <rect width="8" height="24" x="16" fill="#ed2939" />
+            </svg>
+            <span>FTC</span>
+          </button>
+        </div>
+        <a href="#donacion" class="btn btn-white btn-sm header-cta" data-i18n="nav_donate">Donación</a>
         <button type="button" class="menu-toggle" id="hamburgerBtn" aria-label="Abrir menú" aria-expanded="false">☰</button>
       </div>
     </div>
@@ -1064,8 +1123,8 @@
             <img src="assets/yanga/favicon.svg" alt="" class="kicker-icon" aria-hidden="true" />
             <span>Gaspar Yanga Fundación, A.C. · Veracruz &amp; México</span>
           </span>
-          <h1>Salud, Tierra y Memoria del Legado del <span>Príncipe de Yanga</span></h1>
-          <p class="hero-lead">
+          <h1 data-i18n="hero_title">Salud, Tierra y Memoria del Legado del <span>Príncipe de Yanga</span></h1>
+          <p class="hero-lead" data-i18n="hero_lead">
             Honramos la historia viva de <strong>Gaspar Yanga</strong>, el Primer Libertador de América,
             impulsando la dignidad, la salud, la educación, la defensa de la tierra y el bienestar de
             nuestras comunidades afrodescendientes e indígenas.
@@ -1110,8 +1169,8 @@
               <span class="stat-label">Primer Pueblo Libre de América</span>
             </div>
             <div class="freedom-caption-overlay">
-              <span class="freedom-pill">Libertad · Veracruz, México</span>
-              <p>«LIBERTAD: Romper las cadenas fue el comienzo; vivir con dignidad, tierra y memoria es nuestro legado eterno.»</p>
+              <span class="freedom-pill" data-i18n="freedom_pill">Libertad · Veracruz, México</span>
+              <p data-i18n="freedom_slogan">«LIBERTAD: Romper las cadenas fue el comienzo; vivir con dignidad, tierra y memoria es nuestro legado eterno.»</p>
             </div>
           </div>
         </div>
@@ -1813,6 +1872,51 @@
   </a>
 
 <script>
+  // 0. Selector de Idioma (ESP / ING / FTC)
+  const I18N = {
+    es: {
+      nav_history: "Historia", nav_legacy: "Legado", nav_mission: "Visión y Misión",
+      nav_projects: "Proyectos", nav_gallery: "Galería", nav_about: "¿Quiénes Somos?",
+      nav_contact: "Contacto", nav_donate: "Donación",
+      hero_title: 'Salud, Tierra y Memoria del Legado del <span>Príncipe de Yanga</span>',
+      hero_lead: 'Honramos la historia viva de <strong>Gaspar Yanga</strong>, el Primer Libertador de América, impulsando la dignidad, la salud, la educación, la defensa de la tierra y el bienestar de nuestras comunidades afrodescendientes e indígenas.',
+      freedom_pill: "Libertad · Veracruz, México",
+      freedom_slogan: "«LIBERTAD: Romper las cadenas fue el comienzo; vivir con dignidad, tierra y memoria es nuestro legado eterno.»"
+    },
+    en: {
+      nav_history: "History", nav_legacy: "Legacy", nav_mission: "Vision & Mission",
+      nav_projects: "Projects", nav_gallery: "Gallery", nav_about: "About Us",
+      nav_contact: "Contact", nav_donate: "Donate",
+      hero_title: 'Health, Land and Memory of the Legacy of <span>Prince Yanga</span>',
+      hero_lead: 'We honor the living history of <strong>Gaspar Yanga</strong>, the First Liberator of the Americas, promoting dignity, health, education, land defense, and well-being for Afro-Mexican and Indigenous communities.',
+      freedom_pill: "Freedom · Veracruz, Mexico",
+      freedom_slogan: '"FREEDOM: Breaking the chains was only the beginning; living with dignity, land, and memory is our eternal legacy."'
+    },
+    fr: {
+      nav_history: "Histoire", nav_legacy: "Héritage", nav_mission: "Vision & Mission",
+      nav_projects: "Projets", nav_gallery: "Galerie", nav_about: "Qui sommes-nous",
+      nav_contact: "Contact", nav_donate: "Faire un don",
+      hero_title: 'Santé, Terre et Mémoire de l’Héritage du <span>Prince Yanga</span>',
+      hero_lead: 'Nous honorons l’histoire vivante de <strong>Gaspar Yanga</strong>, Premier Libérateur des Amériques, en promouvant la dignité, la santé, l’éducation, la défense de la terre et le bien-être des communautés afro-mexicaines et autochtones.',
+      freedom_pill: "Liberté · Veracruz, Mexique",
+      freedom_slogan: '« LIBERTÉ : Briser les chaînes n’était que le début ; vivre avec dignité, terre et mémoire est notre héritage éternel. »'
+    }
+  };
+
+  document.querySelectorAll(".lang-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const lang = btn.dataset.lang;
+      const dict = I18N[lang];
+      if (!dict) return;
+      document.documentElement.lang = lang;
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+    });
+  });
+
   // 1. Menú Hamburguesa Responsive
   const hamburgerBtn = document.getElementById("hamburgerBtn");
   const drawer = document.getElementById("mobileDrawer");
