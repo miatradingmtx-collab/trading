@@ -1,839 +1,698 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gaspar Yanga Fundación, A.C. | Salud, Tierra y Memoria del Legado del Príncipe de Yanga</title>
-<meta name="description" content="Gaspar Yanga Fundación, A.C. — Salud, Tierra y Memoria del Legado del Príncipe de Yanga. Historia del Primer Libertador de América, Veracruz 1609, Misión, Visión, Proyectos y Donaciones.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    /* Paleta Oficial extraída de https://www.gasparyangafundacion.mx/ */
-    --indigo: #2C2F83;
-    --indigo-dark: #1D1F57;
-    --indigo-deep: #0F102C;
-    --indigo-mid: #4145AC;
-    --indigo-soft: #D7D8F0;
-    --cream: #FEEEE3;
-    --cream-light: #FEF3EC;
-    --cream-border: #FCE7DA;
-    --terra: #D95E12;
-    --terra-soft: #F3A16D;
-    --terra-dark: #6D2F09;
-    --white: #FFFFFF;
-    --text: #2B2E3B;
-    --muted: #555555;
-    --border: #E5E7EB;
-    --font-display: 'Oswald', 'Helvetica Neue', Arial, sans-serif;
-    --font-body: 'Plus Jakarta Sans', 'Avenir', 'Helvetica Neue', Arial, sans-serif;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    font-family: var(--font-body);
-    color: var(--text);
-    background: var(--white);
-    line-height: 1.65;
-    overflow-x: hidden;
-  }
-
-  /* ==================== HEADER & MENÚ HAMBURGUESA ==================== */
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(10px);
-    border-bottom: 2px solid var(--cream-border);
-    box-shadow: 0 4px 18px rgba(15, 16, 44, 0.06);
-  }
-  .header-inner {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 12px 18px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-  }
-  .brand-badge {
-    text-decoration: none;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: flex-start;
-    line-height: 1.15;
-  }
-  .brand-badge span {
-    background: var(--indigo);
-    color: var(--white);
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.15rem;
-    letter-spacing: 0.03em;
-    padding: 2px 10px;
-    display: inline-block;
-  }
-  .brand-badge span + span {
-    margin-top: 2px;
-    font-size: 1.05rem;
-  }
-
-  .desktop-nav {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-  }
-  .desktop-nav a {
-    text-decoration: none;
-    color: var(--indigo-dark);
-    font-weight: 600;
-    font-size: 0.92rem;
-    transition: color 0.2s;
-  }
-  .desktop-nav a:hover { color: var(--terra); }
-  .desktop-nav .nav-donate {
-    background: var(--terra);
-    color: var(--white);
-    padding: 8px 16px;
-    border-radius: 6px;
-    font-family: var(--font-display);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-  .desktop-nav .nav-donate:hover { background: var(--terra-dark); color: var(--white); }
-
-  .hamburger-btn {
-    width: 44px;
-    height: 44px;
-    border: 1.5px solid var(--indigo-soft);
-    background: var(--white);
-    border-radius: 8px;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    transition: all 0.2s;
-  }
-  .hamburger-btn:hover { background: var(--cream-light); border-color: var(--indigo); }
-  .hamburger-btn span {
-    width: 22px;
-    height: 2.5px;
-    background: var(--indigo);
-    border-radius: 2px;
-    transition: transform 0.25s, opacity 0.25s;
-  }
-  .hamburger-btn.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
-  .hamburger-btn.open span:nth-child(2) { opacity: 0; }
-  .hamburger-btn.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
-
-  /* Drawer lateral menú hamburguesa */
-  .drawer-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 16, 44, 0.58);
-    backdrop-filter: blur(3px);
-    z-index: 1090;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s ease;
-  }
-  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
-  .mobile-drawer {
-    position: fixed;
-    top: 0;
-    right: -320px;
-    width: 295px;
-    max-width: 85vw;
-    height: 100vh;
-    background: var(--indigo-deep);
-    color: var(--white);
-    z-index: 1100;
-    padding: 24px 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    transition: right 0.28s ease;
-    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.35);
-  }
-  .mobile-drawer.open { right: 0; }
-  .drawer-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  }
-  .drawer-close {
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: var(--white);
-    width: 34px;
-    height: 34px;
-    border-radius: 6px;
-    font-size: 1.2rem;
-    cursor: pointer;
-  }
-  .drawer-links {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 18px;
-  }
-  .drawer-links a {
-    text-decoration: none;
-    color: var(--cream);
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    letter-spacing: 0.04em;
-    padding: 10px 12px;
-    border-radius: 6px;
-    border-left: 3px solid transparent;
-    transition: all 0.2s;
-  }
-  .drawer-links a:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-left-color: var(--terra-soft);
-    color: var(--white);
-  }
-  .drawer-footer {
-    font-size: 0.82rem;
-    color: var(--indigo-soft);
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-    padding-top: 14px;
-  }
-
-  /* ==================== HERO CON MARCA DE AGUA (1a IMAGEN) ==================== */
-  .hero {
-    position: relative;
-    min-height: 82vh;
-    display: flex;
-    align-items: center;
-    background: linear-gradient(135deg, #0F102C 0%, #1D1F57 52%, #2C2F83 100%);
-    color: var(--white);
-    overflow: hidden;
-    padding: 72px 18px;
-  }
-  /* Primera imagen adjunta aplicada como marca de agua elegante */
-  .hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url('assets/yanga/yanga_hero_cadenas.jpg') center right / cover no-repeat;
-    opacity: 0.26;
-    mix-blend-mode: luminosity;
-    filter: contrast(1.15);
-    pointer-events: none;
-  }
-  .hero::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(15, 16, 44, 0.90) 0%, rgba(29, 31, 87, 0.62) 55%, rgba(15, 16, 44, 0.45) 100%);
-    pointer-events: none;
-  }
-  .hero-content {
-    position: relative;
-    z-index: 2;
-    max-width: 1180px;
-    width: 100%;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 1.3fr 0.7fr;
-    gap: 32px;
-    align-items: center;
-  }
-  .hero-kicker {
-    display: inline-block;
-    background: rgba(217, 94, 18, 0.22);
-    border: 1px solid var(--terra-soft);
-    color: var(--cream);
-    font-family: var(--font-display);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    font-size: 0.85rem;
-    padding: 4px 12px;
-    border-radius: 4px;
-    margin-bottom: 16px;
-  }
-  .hero h1 {
-    font-family: var(--font-display);
-    font-size: clamp(2.2rem, 5vw, 3.85rem);
-    line-height: 1.08;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    margin-bottom: 18px;
-  }
-  .hero h1 em {
-    font-style: normal;
-    color: var(--terra-soft);
-  }
-  .hero-lead {
-    font-size: 1.08rem;
-    color: var(--cream);
-    max-width: 640px;
-    margin-bottom: 28px;
-  }
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .btn-primary {
-    background: var(--terra);
-    color: var(--white);
-    text-decoration: none;
-    font-family: var(--font-display);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 13px 24px;
-    border-radius: 6px;
-    font-size: 1rem;
-    font-weight: 600;
-    transition: all 0.2s;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .btn-primary:hover { background: #B84C0C; transform: translateY(-2px); }
-  .btn-outline {
-    border: 1.5px solid var(--cream);
-    color: var(--white);
-    text-decoration: none;
-    font-family: var(--font-display);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 12px 22px;
-    border-radius: 6px;
-    font-size: 1rem;
-    transition: all 0.2s;
-  }
-  .btn-outline:hover { background: rgba(255, 255, 255, 0.12); }
-
-  .hero-watermark-card {
-    background: rgba(15, 16, 44, 0.55);
-    border: 1px solid rgba(254, 238, 227, 0.24);
-    border-radius: 14px;
-    padding: 16px;
-    text-align: center;
-    backdrop-filter: blur(6px);
-  }
-  .hero-watermark-card img {
-    width: 100%;
-    max-height: 360px;
-    object-fit: cover;
-    border-radius: 10px;
-    opacity: 0.88;
-    border: 1px solid rgba(243, 161, 109, 0.35);
-  }
-  .hero-watermark-caption {
-    margin-top: 10px;
-    font-family: var(--font-display);
-    letter-spacing: 0.08em;
-    font-size: 0.9rem;
-    color: var(--terra-soft);
-    text-transform: uppercase;
-  }
-
-  /* ==================== BANNER DE LIBERTAD (2a IMAGEN + ESLOGAN) ==================== */
-  .freedom-section {
-    background: var(--cream-light);
-    padding: 56px 18px;
-  }
-  .container {
-    max-width: 1180px;
-    margin: 0 auto;
-  }
-  .freedom-banner {
-    position: relative;
-    border-radius: 16px;
-    overflow: hidden;
-    min-height: 430px;
-    display: flex;
-    align-items: flex-end;
-    box-shadow: 0 18px 40px rgba(44, 47, 131, 0.16);
-    border: 2px solid var(--indigo-soft);
-  }
-  .freedom-banner img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 28%;
-  }
-  .freedom-overlay {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    padding: 44px 32px 32px;
-    background: linear-gradient(0deg, rgba(15, 16, 44, 0.92) 0%, rgba(15, 16, 44, 0.56) 55%, rgba(15, 16, 44, 0.05) 100%);
-    color: var(--white);
-  }
-  .freedom-tag {
-    display: inline-block;
-    background: var(--terra);
-    color: var(--white);
-    font-family: var(--font-display);
-    letter-spacing: 0.14em;
-    font-size: 0.82rem;
-    padding: 4px 12px;
-    border-radius: 4px;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-  }
-  .freedom-slogan {
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 3.6vw, 2.7rem);
-    line-height: 1.15;
-    max-width: 820px;
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
-  }
-  .freedom-sub {
-    margin-top: 10px;
-    color: var(--cream);
-    font-size: 0.98rem;
-    max-width: 680px;
-  }
-
-  /* ==================== SECCIONES GENERALES ==================== */
-  section.block { padding: 68px 18px; }
-  section.block-alt { background: var(--cream-light); }
-  section.block-indigo { background: var(--indigo-deep); color: var(--white); }
-
-  .section-head {
-    text-align: center;
-    max-width: 780px;
-    margin: 0 auto 42px;
-  }
-  .section-eyebrow {
-    font-family: var(--font-display);
-    color: var(--terra);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    font-size: 0.88rem;
-    font-weight: 600;
-  }
-  .section-title {
-    font-family: var(--font-display);
-    color: var(--indigo);
-    font-size: clamp(1.9rem, 3.5vw, 2.75rem);
-    text-transform: uppercase;
-    line-height: 1.15;
-    margin: 6px 0 12px;
-  }
-  .block-indigo .section-title { color: var(--white); }
-  .section-desc { color: var(--muted); font-size: 1rem; }
-  .block-indigo .section-desc { color: var(--indigo-soft); }
-
-  /* ==================== HISTORIA DE GASPAR YANGA + MAPA ==================== */
-  .history-grid {
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 32px;
-    align-items: start;
-    margin-bottom: 44px;
-  }
-  .history-prose p {
-    margin-bottom: 16px;
-    font-size: 1rem;
-    color: var(--text);
-  }
-  .history-quote {
-    background: var(--cream);
-    border-left: 5px solid var(--indigo);
-    padding: 18px 20px;
-    border-radius: 0 10px 10px 0;
-    margin: 20px 0;
-    font-weight: 600;
-    color: var(--indigo-dark);
-  }
-  .map-card {
-    background: var(--white);
-    border: 1.5px solid var(--indigo-soft);
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: 0 10px 28px rgba(44, 47, 131, 0.09);
-  }
-  .map-card-head {
-    background: var(--indigo);
-    color: var(--white);
-    padding: 12px 16px;
-    font-family: var(--font-display);
-    letter-spacing: 0.05em;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .map-frame {
-    width: 100%;
-    height: 310px;
-    border: 0;
-    display: block;
-  }
-  .map-caption {
-    padding: 14px 16px;
-    font-size: 0.88rem;
-    color: var(--muted);
-    background: var(--cream-light);
-  }
-
-  /* Timeline histórica Wikipedia */
-  .timeline {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 18px;
-  }
-  .tl-item {
-    background: var(--white);
-    border: 1px solid var(--indigo-soft);
-    border-top: 4px solid var(--indigo);
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 6px 18px rgba(15, 16, 44, 0.05);
-  }
-  .tl-year {
-    display: inline-block;
-    background: var(--terra);
-    color: var(--white);
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 700;
-    padding: 2px 10px;
-    border-radius: 4px;
-    margin-bottom: 10px;
-  }
-  .tl-item h3 {
-    font-family: var(--font-display);
-    color: var(--indigo-dark);
-    font-size: 1.15rem;
-    margin-bottom: 8px;
-    text-transform: uppercase;
-  }
-  .tl-item p { font-size: 0.92rem; color: var(--muted); }
-
-  /* ==================== CONTINUACIÓN DEL LEGADO (3a, 4a y 5a FOTOS) ==================== */
-  .legacy-featured {
-    display: grid;
-    grid-template-columns: 0.95fr 1.05fr;
-    gap: 30px;
-    align-items: center;
-    background: var(--white);
-    border: 1.5px solid var(--indigo-soft);
-    border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 12px 30px rgba(44, 47, 131, 0.09);
-    margin-bottom: 26px;
-  }
-  .legacy-featured img {
-    width: 100%;
-    max-height: 460px;
-    object-fit: cover;
-    object-position: center top;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-  }
-  .legacy-caption-tag {
-    display: inline-block;
-    background: var(--indigo);
-    color: var(--white);
-    font-family: var(--font-display);
-    font-size: 0.82rem;
-    letter-spacing: 0.06em;
-    padding: 4px 10px;
-    border-radius: 4px;
-    text-transform: uppercase;
-    margin-bottom: 12px;
-  }
-  .legacy-gallery {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-  }
-  .legacy-card {
-    background: var(--white);
-    border: 1px solid var(--indigo-soft);
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: 0 8px 20px rgba(15, 16, 44, 0.06);
-  }
-  .legacy-card img {
-    width: 100%;
-    height: 300px;
-    object-fit: cover;
-    object-position: center 20%;
-    display: block;
-  }
-  .legacy-card-body { padding: 16px 18px; }
-  .legacy-card-body h4 {
-    font-family: var(--font-display);
-    color: var(--indigo);
-    font-size: 1.08rem;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
-  .legacy-card-body p { font-size: 0.9rem; color: var(--muted); }
-
-  /* ==================== VISIÓN, MISIÓN & QUIÉNES SOMOS ==================== */
-  .vm-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-  }
-  .vm-card {
-    background: var(--white);
-    border: 1.5px solid var(--indigo-soft);
-    border-radius: 14px;
-    padding: 28px;
-    box-shadow: 0 8px 24px rgba(44, 47, 131, 0.07);
-  }
-  .vm-card h3 {
-    font-family: var(--font-display);
-    font-size: 1.55rem;
-    color: var(--indigo);
-    text-transform: uppercase;
-    margin-bottom: 14px;
-    border-bottom: 3px solid var(--terra);
-    display: inline-block;
-    padding-bottom: 4px;
-  }
-  .vm-card p { margin-bottom: 12px; color: var(--text); font-size: 0.96rem; }
-  .proverb-box {
-    background: var(--indigo);
-    color: var(--white);
-    padding: 16px 20px;
-    border-radius: 10px;
-    font-family: var(--font-display);
-    font-size: 1.2rem;
-    letter-spacing: 0.03em;
-    margin: 14px 0;
-  }
-
-  .about-panel {
-    background: var(--white);
-    border: 1.5px solid var(--indigo-soft);
-    border-radius: 16px;
-    padding: 34px;
-    box-shadow: 0 10px 28px rgba(44, 47, 131, 0.07);
-  }
-  .about-panel p { margin-bottom: 14px; font-size: 0.98rem; color: var(--text); }
-  .about-closing {
-    margin-top: 18px;
-    padding: 18px 22px;
-    background: var(--cream);
-    border-left: 4px solid var(--terra);
-    border-radius: 0 10px 10px 0;
-    font-weight: 700;
-    color: var(--indigo-dark);
-  }
-
-  /* ==================== PROYECTOS ==================== */
-  .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 20px;
-  }
-  .proj-card {
-    background: var(--white);
-    border: 1px solid var(--indigo-soft);
-    border-radius: 14px;
-    padding: 24px;
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-  .proj-card:hover { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(44, 47, 131, 0.12); }
-  .proj-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 10px;
-    background: var(--cream);
-    color: var(--terra);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.4rem;
-    margin-bottom: 14px;
-  }
-  .proj-card h3 {
-    font-family: var(--font-display);
-    color: var(--indigo);
-    font-size: 1.2rem;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-  }
-  .proj-card p { font-size: 0.92rem; color: var(--muted); }
-
-  /* ==================== DONACIONES ==================== */
-  .donate-grid {
-    display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: 28px;
-    align-items: start;
-  }
-  .ways-list {
-    list-style: none;
-    display: grid;
-    gap: 10px;
-    margin-top: 16px;
-  }
-  .ways-list li {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 8px;
-    padding: 11px 14px;
-    font-size: 0.95rem;
-    color: var(--cream);
-  }
-  .bank-card {
-    background: var(--white);
-    color: var(--text);
-    border-radius: 16px;
-    padding: 28px;
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.25);
-    border-top: 6px solid var(--terra);
-  }
-  .bank-card h3 {
-    font-family: var(--font-display);
-    color: var(--indigo);
-    font-size: 1.45rem;
-    text-transform: uppercase;
-    margin-bottom: 14px;
-  }
-  .bank-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.95rem;
-  }
-  .bank-val { font-weight: 700; color: var(--indigo-dark); font-family: monospace; font-size: 1rem; }
-  .copy-btn {
-    background: var(--indigo);
-    color: var(--white);
-    border: 0;
-    padding: 5px 10px;
-    border-radius: 5px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .copy-btn:hover { background: var(--terra); }
-
-  /* ==================== CONTACTO & FOOTER ==================== */
-  .contact-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 20px;
-  }
-  .contact-card {
-    background: var(--cream-light);
-    border: 1px solid var(--cream-border);
-    border-radius: 12px;
-    padding: 22px;
-    text-align: center;
-  }
-  .contact-card h4 {
-    font-family: var(--font-display);
-    color: var(--indigo);
-    text-transform: uppercase;
-    font-size: 1.1rem;
-    margin-bottom: 6px;
-  }
-  .contact-card a { color: var(--terra-dark); font-weight: 600; text-decoration: none; word-break: break-all; }
-  .contact-card a:hover { text-decoration: underline; }
-  .social-row {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 10px;
-  }
-  .social-pill {
-    background: var(--indigo);
-    color: var(--white) !important;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 0.84rem;
-    font-weight: 600;
-  }
-  .social-pill:hover { background: var(--terra); text-decoration: none !important; }
-
-  .site-footer {
-    background: var(--indigo-deep);
-    color: var(--indigo-soft);
-    text-align: center;
-    padding: 22px 18px 82px;
-    font-size: 0.86rem;
-  }
-
-  /* Barra móvil rápida inferior (igual que sitio original) */
-  .mobile-quickbar {
-    display: none;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: var(--white);
-    border-top: 1px solid var(--border);
-    z-index: 950;
-    grid-template-columns: repeat(5, 1fr);
-    padding: 6px 4px;
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
-  }
-  .mobile-quickbar a {
-    text-decoration: none;
-    color: var(--indigo-dark);
-    font-size: 0.72rem;
-    font-weight: 600;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-  }
-
-  /* ==================== RESPONSIVE ==================== */
-  @media (max-width: 960px) {
-    .desktop-nav { display: none; }
-    .hero-content, .history-grid, .legacy-featured, .vm-grid, .donate-grid {
-      grid-template-columns: 1fr;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gaspar Yanga Fundación, A.C. | Salud, Tierra y Memoria del Legado del Príncipe de Yanga</title>
+  <meta name="description" content="Gaspar Yanga Fundación, A.C. — Salud, Tierra y Memoria del Legado del Príncipe de Yanga. Historia del Primer Libertador de América, Veracruz 1609, Visión, Misión, Proyectos y Donaciones." />
+  <link rel="icon" type="image/svg+xml" href="assets/yanga/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==================== SISTEMA DE DISEÑO (REF: GASPAR HTML5 UBER DARK + GOLD) ==================== */
+    :root {
+      --bg: #000000;
+      --surface: #0e1117;
+      --surface-elevated: #151a24;
+      --text: #ffffff;
+      --muted: #9ca3af;
+      --primary: #e5a93c;
+      --primary-hover: #f3bd54;
+      --accent: #c84b31;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(229, 169, 60, 0.45);
+      --radius: 16px;
+      --shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
     }
-    .legacy-gallery { grid-template-columns: 1fr; }
-    .mobile-quickbar { display: grid; }
-  }
-  @media (min-width: 961px) {
-    .site-footer { padding-bottom: 24px; }
-  }
-</style>
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    img { max-width: 100%; display: block; }
+    .container { width: min(1200px, 92%); margin-inline: auto; }
+
+    /* ==================== HEADER DARK + MENÚ HAMBURGUESA ==================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 70px;
+      gap: 1rem;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(229, 169, 60, 0.28);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: #d1d5db;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+    .nav-links a:hover { color: var(--primary); }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+    .menu-toggle:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Drawer lateral menú hamburguesa */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .mobile-drawer {
+      position: fixed;
+      top: 0;
+      right: -320px;
+      width: 300px;
+      max-width: 86vw;
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 95;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: var(--shadow);
+    }
+    .mobile-drawer.open { right: 0; }
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-close {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .drawer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-top: 1.2rem;
+    }
+    .drawer-links a {
+      text-decoration: none;
+      color: #e5e7eb;
+      font-weight: 600;
+      font-size: 0.98rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .drawer-links a:hover {
+      background: rgba(229, 169, 60, 0.12);
+      border-color: var(--border-strong);
+      color: var(--primary);
+    }
+    .drawer-foot {
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    /* ==================== BOTONES ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.45rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 0.48rem 1rem; font-size: 0.84rem; }
+    .btn-full { width: 100%; }
+    .btn-white { background: #ffffff; color: #000000; }
+    .btn-white:hover { background: #e5e7eb; }
+    .btn-primary { background: var(--primary); color: #000000; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: transparent; color: var(--text); border-color: rgba(255, 255, 255, 0.25); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.16); }
+
+    /* ==================== HERO SPLIT + MARCA DE AGUA (1a y 2a IMAGEN) ==================== */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 4.2rem 0 5rem;
+      background: radial-gradient(circle at 20% 25%, rgba(229, 169, 60, 0.14), transparent 45%),
+                  radial-gradient(circle at 80% 75%, rgba(200, 75, 49, 0.14), transparent 45%),
+                  #000;
+    }
+    /* Primera imagen adjunta como marca de agua */
+    .hero-watermark {
+      position: absolute;
+      inset: 0;
+      background: url("assets/yanga/yanga_hero_cadenas.jpg") center 25% / cover no-repeat;
+      opacity: 0.24;
+      filter: grayscale(15%) contrast(1.12);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.56) 55%, rgba(0, 0, 0, 0.86) 100%),
+                  linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, #000 100%);
+      pointer-events: none;
+    }
+    .hero > .container { position: relative; z-index: 2; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 3rem;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: rgba(229, 169, 60, 0.12);
+      border: 1px solid rgba(229, 169, 60, 0.3);
+      padding: 0.38rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+    }
+    .kicker-icon { width: 18px; height: 18px; border-radius: 5px; flex-shrink: 0; }
+    .hero h1 {
+      font-size: clamp(2.15rem, 4.4vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.15rem;
+    }
+    .hero h1 span { color: var(--primary); }
+    .hero-lead {
+      color: #d1d5db;
+      font-size: 1.05rem;
+      max-width: 570px;
+      margin-bottom: 1.9rem;
+    }
+
+    /* Quick Action Widget */
+    .quick-widget {
+      background: rgba(14, 17, 23, 0.88);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      max-width: 540px;
+      box-shadow: var(--shadow);
+    }
+    .widget-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      padding: 0.25rem;
+      margin-bottom: 1rem;
+    }
+    .widget-tab {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .widget-tab.active { background: #ffffff; color: #000000; }
+    .widget-panel { display: none; }
+    .widget-panel.active { display: block; }
+    .quick-amounts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .pill-opt {
+      padding: 0.65rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pill-opt.active, .pill-opt:hover {
+      border-color: var(--primary);
+      background: rgba(229, 169, 60, 0.16);
+      color: var(--primary);
+    }
+    .widget-note { color: #d1d5db; font-size: 0.92rem; margin-bottom: 1rem; }
+    .widget-cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+    /* Hero Visual (2a Imagen con Eslogan de LIBERTAD) */
+    .hero-media-frame {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+    }
+    .hero-main-img {
+      width: 100%;
+      height: 490px;
+      object-fit: cover;
+      object-position: center 22%;
+    }
+    .freedom-caption-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 2.8rem 1.4rem 1.35rem;
+      background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.92) 85%);
+    }
+    .freedom-pill {
+      display: inline-block;
+      background: var(--primary);
+      color: #000;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+    .freedom-caption-overlay p {
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.32;
+      color: #fff;
+    }
+    .floating-stat {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.65rem 0.95rem;
+      display: grid;
+      gap: 0.1rem;
+    }
+    .stat-num { font-size: 1.25rem; font-weight: 800; color: var(--primary); line-height: 1.1; }
+    .stat-label { font-size: 0.74rem; color: #e5e7eb; }
+
+    /* ==================== SECCIONES ==================== */
+    .section { padding: 5rem 0; }
+    .section-surface { background: var(--surface); border-block: 1px solid var(--border); }
+    .section-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 0.45rem;
+    }
+    .section-kicker::before {
+      content: "";
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: url("assets/yanga/favicon.svg") center / contain no-repeat;
+      flex-shrink: 0;
+    }
+    .section h2 {
+      font-size: clamp(1.8rem, 3.2vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+    .section-sub { color: var(--muted); max-width: 470px; font-size: 0.95rem; }
+
+    /* ==================== SPLIT GRIDS & MAPA ==================== */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 3rem;
+      align-items: start;
+    }
+    .split-content { display: grid; gap: 1rem; justify-items: start; }
+    .split-content p { color: #d1d5db; font-size: 0.98rem; }
+    .quote-highlight {
+      width: 100%;
+      background: rgba(229, 169, 60, 0.09);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+      color: #f3f4f6;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    .map-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .map-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.95rem 1.25rem;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .map-frame { width: 100%; height: 320px; border: 0; display: block; filter: invert(90%) hue-rotate(180deg) contrast(0.95); }
+    .map-foot { padding: 1rem 1.25rem; color: var(--muted); font-size: 0.86rem; }
+
+    /* ==================== BENTO / TIMELINE CARDS ==================== */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-top: 2.8rem;
+    }
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+    }
+    .bento-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+    .section:not(.section-surface) .bento-card { background: var(--surface); }
+    .bento-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-strong);
+      background: var(--surface-elevated);
+    }
+    .bento-top { display: flex; align-items: center; justify-content: space-between; }
+    .bento-icon { font-size: 1.55rem; }
+    .bento-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      background: rgba(229, 169, 60, 0.14);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+    .bento-card h3 { font-size: 1.1rem; font-weight: 700; }
+    .bento-card p { color: var(--muted); font-size: 0.9rem; flex: 1; }
+
+    /* ==================== CONTINUACIÓN DEL LEGADO (3a, 4a, 5a FOTOS) ==================== */
+    .split-media {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      background: var(--surface);
+    }
+    .split-media img {
+      width: 100%;
+      height: 440px;
+      object-fit: cover;
+      object-position: center top;
+      transition: transform 0.5s ease;
+    }
+    .split-media:hover img { transform: scale(1.03); }
+    .legacy-subgrid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin-top: 2.2rem;
+    }
+    .media-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .media-card:hover { border-color: var(--border-strong); transform: translateY(-4px); }
+    .media-card img { width: 100%; height: 300px; object-fit: cover; object-position: center 20%; }
+    .media-card-body { padding: 1.25rem 1.4rem; }
+    .media-card-body h4 { font-size: 1.05rem; color: var(--primary); margin-bottom: 0.35rem; }
+    .media-card-body p { color: var(--muted); font-size: 0.9rem; }
+
+    /* ==================== PRO PANELS (VISIÓN/MISIÓN, QUIÉNES SOMOS, DONACIÓN) ==================== */
+    .action-hub { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem; }
+    .pro-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+    .section:not(.section-surface) .pro-panel { background: var(--surface); }
+    .pro-panel h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.6rem; color: var(--text); }
+    .panel-desc { color: var(--muted); font-size: 0.94rem; margin-bottom: 1.2rem; }
+    .pro-panel p { color: #d1d5db; font-size: 0.95rem; margin-bottom: 0.9rem; }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      width: 100%;
+      padding-block: 1rem;
+      margin-block: 1rem;
+      border-block: 1px solid var(--border);
+    }
+    .metrics-strip strong { display: block; color: var(--primary); font-size: 1.05rem; }
+    .metrics-strip span { font-size: 0.8rem; color: var(--muted); }
+
+    .check-list { list-style: none; display: grid; gap: 0.65rem; color: #e5e7eb; margin-bottom: 1.4rem; }
+    .check-list li {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.92rem;
+    }
+
+    .freq-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
+    .freq-btn {
+      padding: 0.55rem; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-elevated); color: var(--muted); font-weight: 700; cursor: pointer;
+    }
+    .freq-btn.active { background: #ffffff; color: #000000; border-color: #ffffff; }
+    .amount-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.65rem; margin-bottom: 1.1rem; }
+    .amount-btn {
+      padding: 0.78rem; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-elevated); color: var(--text); font-weight: 700; cursor: pointer; transition: all 0.2s;
+    }
+    .amount-btn.active { background: var(--primary); color: #000; border-color: var(--primary); }
+    .selected-summary { text-align: center; margin-bottom: 1rem; color: #e5e7eb; font-size: 0.94rem; }
+
+    .bank-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: 0.8rem 0; border-bottom: 1px solid var(--border); font-size: 0.92rem;
+    }
+    .bank-val { font-family: monospace; font-weight: 700; color: var(--primary); font-size: 0.98rem; }
+    .copy-btn {
+      background: var(--surface-elevated); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 999px; padding: 0.3rem 0.8rem; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover { background: var(--primary); color: #000; }
+
+    /* ==================== FOOTER PRO MULTI-COLUMNA ==================== */
+    .site-footer {
+      background: #050608;
+      border-top: 1px solid var(--border);
+      padding: 4rem 0 2rem;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr 1.15fr;
+      gap: 2.5rem;
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .footer-tagline { color: var(--muted); margin-top: 1rem; font-size: 0.92rem; max-width: 360px; }
+    .footer-links-col { display: grid; gap: 0.55rem; align-content: start; }
+    .footer-links-col h4, .footer-contact-card h4 { color: var(--text); font-size: 0.95rem; margin-bottom: 0.45rem; }
+    .footer-links-col a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+    .footer-links-col a:hover { color: var(--primary); }
+    .footer-contact-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.4rem; display: grid; gap: 0.55rem;
+    }
+    .contact-item {
+      display: flex; align-items: center; gap: 0.65rem; color: #e5e7eb;
+      text-decoration: none; font-size: 0.88rem; padding: 0.45rem 0.6rem;
+      border-radius: 10px; transition: background 0.2s ease, color 0.2s ease;
+    }
+    .contact-item:hover { background: rgba(229, 169, 60, 0.12); color: var(--primary); }
+    .c-icon {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--surface-elevated);
+      display: grid; place-items: center; font-size: 0.84rem; font-weight: 800; color: var(--primary); flex-shrink: 0;
+    }
+    .footer-bottom {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;
+      padding-top: 1.5rem; color: var(--muted); font-size: 0.84rem;
+    }
+
+    /* Botón Flotante WhatsApp */
+    .whatsapp-float {
+      position: fixed; right: 22px; bottom: 22px; z-index: 80;
+      width: 58px; height: 58px; border-radius: 50%; background: #25d366;
+      display: grid; place-items: center; box-shadow: 0 12px 30px rgba(37, 211, 102, 0.4);
+      transition: transform 0.2s ease;
+    }
+    .whatsapp-float:hover { transform: scale(1.08); }
+
+    /* Reveal animation */
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 1024px) {
+      .bento-grid { grid-template-columns: repeat(2, 1fr); }
+      .timeline-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 860px) {
+      .nav-links, .header-cta { display: none; }
+      .hero { padding: 3rem 0 3.5rem; }
+      .hero-grid, .split-grid, .action-hub, .legacy-subgrid, .footer-top, .timeline-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-main-img, .split-media img { height: 340px; }
+    }
+    @media (max-width: 520px) {
+      .bento-grid { grid-template-columns: 1fr; }
+      .quick-amounts { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
 </head>
 <body>
 
-  <!-- ==================== HEADER + MENÚ HAMBURGUESA ==================== -->
+  <!-- ==================== HEADER ESTILO UBER DARK ==================== -->
   <header class="site-header">
-    <div class="header-inner">
-      <a href="#inicio" class="brand-badge" aria-label="Gaspar Yanga Fundación, A.C.">
-        <span>Gaspar Yanga</span>
-        <span>Fundación, A.C.</span>
+    <div class="container nav-container">
+      <a href="#inicio" class="brand">
+        <img src="assets/yanga/favicon.svg" alt="Emblema Gaspar Yanga" class="brand-logo" />
+        <span>Gaspar Yanga <strong>Fundación, A.C.</strong></span>
       </a>
 
-      <nav class="desktop-nav" aria-label="Navegación principal">
-        <a href="#historia-yanga">Historia de Yanga</a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#historia-yanga">Historia</a>
         <a href="#continuacion-legado">Legado</a>
-        <a href="#vision-mision">Visión y Misión</a>
+        <a href="#mision">Visión y Misión</a>
         <a href="#proyectos">Proyectos</a>
         <a href="#quienes-somos">¿Quiénes Somos?</a>
         <a href="#contacto">Contacto</a>
-        <a href="#donacion" class="nav-donate">Donación</a>
       </nav>
 
-      <button class="hamburger-btn" id="hamburgerBtn" aria-label="Abrir menú" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
+      <div class="header-right">
+        <a href="#donacion" class="btn btn-white btn-sm header-cta">Donación</a>
+        <button type="button" class="menu-toggle" id="hamburgerBtn" aria-label="Abrir menú" aria-expanded="false">☰</button>
+      </div>
     </div>
   </header>
 
@@ -842,427 +701,570 @@
   <aside class="mobile-drawer" id="mobileDrawer" aria-label="Menú lateral">
     <div>
       <div class="drawer-head">
-        <strong style="font-family:var(--font-display);letter-spacing:0.05em;font-size:1.1rem;">GASPAR YANGA FUNDACIÓN</strong>
-        <button class="drawer-close" id="drawerClose" aria-label="Cerrar menú">&times;</button>
+        <strong style="font-size:0.95rem;color:var(--primary);">Gaspar Yanga Fundación, A.C.</strong>
+        <button type="button" class="drawer-close" id="drawerClose" aria-label="Cerrar menú">&times;</button>
       </div>
       <nav class="drawer-links">
         <a href="#inicio" class="drawer-link">Inicio · Salud, Tierra y Memoria</a>
         <a href="#historia-yanga" class="drawer-link">Historia del Príncipe de Yanga</a>
         <a href="#continuacion-legado" class="drawer-link">Continuación del Legado</a>
-        <a href="#vision-mision" class="drawer-link">Visión y Misión</a>
+        <a href="#mision" class="drawer-link">Visión y Misión</a>
         <a href="#proyectos" class="drawer-link">Proyectos</a>
         <a href="#quienes-somos" class="drawer-link">¿Quiénes Somos?</a>
         <a href="#donacion" class="drawer-link">Donación</a>
         <a href="#contacto" class="drawer-link">Contacto</a>
       </nav>
     </div>
-    <div class="drawer-footer">
+    <div class="drawer-foot">
       <div>Gaspar Yanga Fundación, A.C.</div>
-      <div>Tel: +52 5514010855 · México</div>
+      <div>WhatsApp: +52 55 1401 0855 · México</div>
     </div>
   </aside>
 
-  <!-- ==================== 1. HERO CON MARCA DE AGUA (1a IMAGEN) ==================== -->
-  <section class="hero" id="inicio">
-    <div class="hero-content">
-      <div>
-        <span class="hero-kicker">Gaspar Yanga Fundación, A.C. · Veracruz y México</span>
-        <h1>Salud, Tierra y Memoria del Legado del <em>Príncipe de Yanga</em></h1>
-        <p class="hero-lead">
-          Honramos la historia viva de <strong>Gaspar Yanga</strong>, el Primer Libertador de América,
-          impulsando la dignidad, la salud, la educación, la defensa de la tierra y el bienestar de
-          nuestras comunidades afrodescendientes e indígenas.
-        </p>
-        <div class="hero-actions">
-          <a href="#historia-yanga" class="btn-primary">Conoce la Historia de Yanga</a>
-          <a href="#donacion" class="btn-outline">Apoyar con una Donación</a>
-        </div>
-      </div>
-      <div class="hero-watermark-card">
-        <img src="assets/yanga/yanga_hero_cadenas.jpg" alt="Puño levantado rompiendo cadenas — Símbolo de Libertad de Gaspar Yanga">
-        <div class="hero-watermark-caption">«Cadenas rotas, memoria viva»</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 2. BANNER DE LIBERTAD (2a IMAGEN + ESLOGAN) ==================== -->
-  <section class="freedom-section" aria-label="Eslogan de Libertad">
-    <div class="container">
-      <div class="freedom-banner">
-        <img src="assets/yanga/yanga_libertad_montana.jpg" alt="Príncipe Gaspar Yanga y su pueblo libre contemplando el horizonte en las montañas de Veracruz">
-        <div class="freedom-overlay">
-          <span class="freedom-tag">Libertad · Dignidad · Autonomía</span>
-          <h2 class="freedom-slogan">«LIBERTAD: Romper las cadenas fue el comienzo; vivir con dignidad, tierra y memoria es nuestro legado eterno.»</h2>
-          <p class="freedom-sub">
-            Desde las montañas de Veracruz en 1570 hasta la fundación del primer pueblo libre de América en 1609, la voz de Gaspar Yanga sigue guiando a nuestras comunidades.
+  <main id="inicio">
+    <!-- ==================== 1. HERO CON MARCA DE AGUA (1a IMAGEN) + LIBERTAD (2a IMAGEN) ==================== -->
+    <section class="hero">
+      <div class="hero-watermark" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <span class="eyebrow">
+            <img src="assets/yanga/favicon.svg" alt="" class="kicker-icon" aria-hidden="true" />
+            <span>Gaspar Yanga Fundación, A.C. · Veracruz &amp; México</span>
+          </span>
+          <h1>Salud, Tierra y Memoria del Legado del <span>Príncipe de Yanga</span></h1>
+          <p class="hero-lead">
+            Honramos la historia viva de <strong>Gaspar Yanga</strong>, el Primer Libertador de América,
+            impulsando la dignidad, la salud, la educación, la defensa de la tierra y el bienestar de
+            nuestras comunidades afrodescendientes e indígenas.
           </p>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- ==================== 3. HISTORIA DEL PRÍNCIPE GASPAR YANGA + MAPA ==================== -->
-  <section class="block" id="historia-yanga">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-eyebrow">Historia y Memoria · Wikipedia y Archivos de Veracruz</span>
-        <h2 class="section-title">¿Quién fue el Príncipe Gaspar Yanga, qué hizo y por qué luchó?</h2>
-        <p class="section-desc">
-          La extraordinaria historia de resistencia antiesclavista que dio origen al primer pueblo libre de América en tierras de Veracruz, México.
-        </p>
-      </div>
-
-      <div class="history-grid">
-        <div class="history-prose">
-          <p>
-            <strong>Gaspar Yanga</strong> (conocido históricamente como <em>El Yanga</em> o <em>Ñanga</em>) nació hacia el año <strong>1545</strong> en África —tradicionalmente vinculado a la región del actual <strong>Gabón</strong> y al pueblo Brán, dentro de un linaje real—. Fue capturado y traído a la fuerza por los colonizadores españoles a la Nueva España para trabajar en condiciones infrahumanas en las plantaciones de caña de azúcar de la región de <strong>Córdoba, Veracruz</strong>.
-          </p>
-          <p>
-            Lejos de someterse, hacia el año <strong>1570</strong> lideró una histórica rebelión y escapó junto con un grupo de africanos esclavizados hacia las montañas escarpadas entre el <strong>Pico de Orizaba y la Sierra de Zongolica</strong>. Allí fundaron un <strong>palenque</strong> libre, conviviendo y tejiendo alianzas de supervivencia con comunidades indígenas de la región, resistiendo durante más de <strong>tres décadas</strong> todo intento del imperio español por volver a esclavizarlos.
-          </p>
-          <div class="history-quote">
-            ¿Por qué luchó Gaspar Yanga? Luchó contra la esclavitud, por el derecho inalienable a la <strong>libertad</strong>, la <strong>tierra propia</strong>, la <strong>dignidad humana</strong> y el autogobierno de su pueblo —logrando la primera victoria antiesclavista reconocida en el continente americano, más de dos siglos antes de la Independencia de México.
+          <!-- Widget Rápido estilo Uber -->
+          <div class="quick-widget">
+            <div class="widget-tabs" role="tablist">
+              <button type="button" class="widget-tab active" data-tab="historia">Historia de Yanga</button>
+              <button type="button" class="widget-tab" data-tab="donar">Donar ahora</button>
+            </div>
+            <div class="widget-panel active" id="panel-historia">
+              <p class="widget-note">
+                Descubre quién fue el Príncipe Gaspar Yanga, cómo fundó en Veracruz el primer pueblo libre de esclavos en América (1609) y cómo continúa hoy su legado.
+              </p>
+              <div class="widget-cta-row">
+                <a href="#historia-yanga" class="btn btn-white">Explorar Historia y Mapa →</a>
+                <a href="#continuacion-legado" class="btn btn-ghost">Ver Legado Vivo</a>
+              </div>
+            </div>
+            <div class="widget-panel" id="panel-donar">
+              <div class="quick-amounts">
+                <button type="button" class="pill-opt active" data-quick="200">$200</button>
+                <button type="button" class="pill-opt" data-quick="500">$500</button>
+                <button type="button" class="pill-opt" data-quick="1000">$1,000</button>
+                <button type="button" class="pill-opt" data-quick="2500">$2,500</button>
+              </div>
+              <div class="widget-cta-row">
+                <a href="#donacion" id="hero-donate-go" class="btn btn-primary">Continuar con $200 MXN →</a>
+                <a href="https://wa.me/525514010855" target="_blank" rel="noopener" class="btn btn-ghost">WhatsApp directo</a>
+              </div>
+            </div>
           </div>
-          <p>
-            En <strong>1609</strong>, el virrey Luis de Velasco envió una expedición militar al mando del capitán Pedro González de Herrera para someter el palenque. Tras feroces enfrentamientos en la sierra y ante la imposibilidad de doblegar a los cimarrones, la Corona se vio obligada a negociar la paz el <strong>10 de agosto de 1609</strong>. Los acuerdos se consolidaron entre <strong>1618 y 1630</strong> bajo el virrey Diego Fernández de Córdoba, fundándose oficialmente <strong>San Lorenzo de los Negros</strong> —hoy el municipio de <strong>Yanga, Veracruz</strong>—, reconocido como el <strong>primer pueblo libre de esclavos en América</strong>.
-          </p>
         </div>
 
-        <div class="map-card">
-          <div class="map-card-head">
-            <span>📍 Ubicación Histórica: Yanga, Veracruz</span>
-            <span style="font-size:0.82rem;opacity:0.9;">18.83° N, 96.80° O</span>
-          </div>
-          <iframe
-            class="map-frame"
-            title="Mapa de Yanga, Veracruz, México"
-            loading="lazy"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=-97.02%2C18.70%2C-96.58%2C18.96&layer=mapnik&marker=18.8333%2C-96.8000">
-          </iframe>
-          <div class="map-caption">
-            <strong>Ruta de la Libertad en Veracruz:</strong> Zona montañosa de Córdoba, Sierra de Zongolica y el municipio de <strong>Yanga</strong> (antiguo <em>San Lorenzo de los Negros</em>), cuna de la libertad afromexicana.
+        <!-- 2a Imagen Adjunta con Eslogan de LIBERTAD -->
+        <div class="hero-visual reveal">
+          <div class="hero-media-frame">
+            <img src="assets/yanga/yanga_libertad_montana.jpg" alt="Príncipe Gaspar Yanga y su pueblo libre contemplando el horizonte en las montañas de Veracruz" class="hero-main-img" />
+            <div class="floating-stat">
+              <span class="stat-num">1609</span>
+              <span class="stat-label">Primer Pueblo Libre de América</span>
+            </div>
+            <div class="freedom-caption-overlay">
+              <span class="freedom-pill">Libertad · Veracruz, México</span>
+              <p>«LIBERTAD: Romper las cadenas fue el comienzo; vivir con dignidad, tierra y memoria es nuestro legado eterno.»</p>
+            </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <!-- Línea de Tiempo de Fechas Clave -->
-      <div class="timeline">
-        <article class="tl-item">
-          <span class="tl-year">c. 1545</span>
-          <h3>Origen en África (Gabón)</h3>
-          <p>Nace Gaspar Yanga en África central (región del actual Gabón). Según la tradición histórica pertenecía a la familia real antes de ser capturado y llevado a la Nueva España.</p>
-        </article>
-        <article class="tl-item">
-          <span class="tl-year">1570</span>
-          <h3>Rebelión y Palenque Libre</h3>
-          <p>Lidera la fuga de las haciendas azucareras de Veracruz hacia las montañas, estableciendo un asentamiento cimarronero libre que resistió por más de 30 años.</p>
-        </article>
-        <article class="tl-item">
-          <span class="tl-year">10 Ago 1609</span>
-          <h3>Batalla y Pacto de Paz</h3>
-          <p>Enfrenta a la expedición militar del capitán Pedro González de Herrera. Tras resistir en la sierra, se pacta la libertad y nace <em>San Lorenzo de los Negros</em>.</p>
-        </article>
-        <article class="tl-item">
-          <span class="tl-year">1618 – 1630</span>
-          <h3>Primer Pueblo Libre de América</h3>
-          <p>Se ratifican los acuerdos definitivos con el gobierno virreinal, garantizando la libertad formal, las tierras y el autogobierno de la comunidad.</p>
-        </article>
-        <article class="tl-item">
-          <span class="tl-year">1871</span>
-          <h3>Héroe Nacional de México</h3>
-          <p>Gracias al rescate documental del historiador Vicente Riva Palacio, Yanga es reconocido como héroe nacional y «El Primer Libertador de las Américas».</p>
-        </article>
-        <article class="tl-item">
-          <span class="tl-year">1932</span>
-          <h3>Municipio de Yanga, Veracruz</h3>
-          <p>San Lorenzo de los Negros adopta oficialmente el nombre de <strong>Yanga</strong> en honor a su fundador, preservando para siempre su memoria libertaria.</p>
-        </article>
+    <!-- ==================== 2. HISTORIA DEL PRÍNCIPE GASPAR YANGA + MAPA ==================== -->
+    <section id="historia-yanga" class="section section-surface">
+      <div class="container">
+        <div class="section-head-row reveal">
+          <div>
+            <span class="section-kicker">HISTORIA Y MEMORIA · VERACRUZ</span>
+            <h2>¿Quién fue Gaspar Yanga, qué hizo y por qué luchó?</h2>
+          </div>
+          <p class="section-sub">
+            Documentación histórica de resistencia antiesclavista que dio origen al municipio de Yanga, Veracruz.
+          </p>
+        </div>
+
+        <div class="split-grid reveal">
+          <div class="split-content">
+            <p>
+              <strong>Gaspar Yanga</strong> (conocido históricamente como <em>El Yanga</em> o <em>Ñanga</em>) nació hacia el año <strong>1545</strong> en África —vinculado a la región del actual <strong>Gabón</strong> y al pueblo Brán, dentro de un linaje real—. Fue capturado y traído a la fuerza por los españoles a la Nueva España para trabajar en las plantaciones de caña de azúcar de la región de <strong>Córdoba, Veracruz</strong>.
+            </p>
+            <p>
+              Lejos de someterse, hacia <strong>1570</strong> lideró una rebelión y escapó junto con otros esclavos hacia las montañas entre el <strong>Pico de Orizaba y la Sierra de Zongolica</strong>. Allí fundaron un <strong>palenque</strong> libre, conviviendo con comunidades indígenas de la región y resistiendo por más de <strong>30 años</strong> cada intento de captura.
+            </p>
+            <div class="quote-highlight">
+              ¿Por qué luchó? Luchó contra la esclavitud, por el derecho inalienable a la <strong>libertad</strong>, la <strong>tierra propia</strong>, la <strong>dignidad humana</strong> y el autogobierno —logrando la primera victoria antiesclavista reconocida en América, más de dos siglos antes de la Independencia de México.
+            </div>
+            <p>
+              En <strong>1609</strong>, el virrey Luis de Velasco envió la expedición militar del capitán Pedro González de Herrera. Al comprobar que los cimarrones no podían ser sometidos, la Corona pactó la paz el <strong>10 de agosto de 1609</strong> y consolidó los acuerdos entre <strong>1618 y 1630</strong> bajo el virrey Diego Fernández de Córdoba, fundándose <strong>San Lorenzo de los Negros</strong> —hoy <strong>Yanga, Veracruz</strong>—, reconocido como el primer pueblo libre de esclavos en América.
+            </p>
+          </div>
+
+          <div class="map-panel">
+            <div class="map-head">
+              <span>📍 Yanga, Veracruz (San Lorenzo de los Negros)</span>
+              <span style="color:var(--primary);font-size:0.8rem;">18.83° N, 96.80° O</span>
+            </div>
+            <iframe
+              class="map-frame"
+              title="Mapa de Yanga, Veracruz, México"
+              loading="lazy"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=-97.02%2C18.70%2C-96.58%2C18.96&layer=mapnik&marker=18.8333%2C-96.8000">
+            </iframe>
+            <div class="map-foot">
+              <strong style="color:#fff;">Ruta de la Libertad en Veracruz:</strong> Región de Córdoba, Sierra de Zongolica, Pico de Orizaba y el municipio de Yanga, cuna histórica de la libertad afromexicana.
+            </div>
+          </div>
+        </div>
+
+        <!-- Línea de Tiempo Histórica (Wikipedia) -->
+        <div class="timeline-grid">
+          <article class="bento-card reveal">
+            <div class="bento-top"><span class="bento-icon">🌍</span><span class="bento-tag">c. 1545</span></div>
+            <h3>Origen en África (Gabón)</h3>
+            <p>Nace Gaspar Yanga en África central (región del actual Gabón), vinculado a la familia real antes de ser capturado y trasladado a la Nueva España.</p>
+          </article>
+          <article class="bento-card reveal">
+            <div class="bento-top"><span class="bento-icon">⛰️</span><span class="bento-tag">1570</span></div>
+            <h3>Rebelión y Palenque Libre</h3>
+            <p>Escapa de las haciendas azucareras de Veracruz hacia la sierra, fundando un palenque libre que resistió durante más de tres décadas.</p>
+          </article>
+          <article class="bento-card reveal">
+            <div class="bento-top"><span class="bento-icon">🕊️</span><span class="bento-tag">10 Ago 1609</span></div>
+            <h3>Batalla y Pacto de Paz</h3>
+            <p>Enfrenta la expedición militar española del capitán Pedro González de Herrera. Tras resistir, pactan la paz y nace <em>San Lorenzo de los Negros</em>.</p>
+          </article>
+          <article class="bento-card reveal">
+            <div class="bento-top"><span class="bento-icon">📜</span><span class="bento-tag">1618 – 1630</span></div>
+            <h3>Consolidación y Autogobierno</h3>
+            <p>Se ratifican oficialmente los acuerdos con el virreinato, garantizando libertad formal, territorio y gobierno propio a la comunidad.</p>
+          </article>
+          <article class="bento-card reveal">
+            <div class="bento-top"><span class="bento-icon">🏛️</span><span class="bento-tag">1871</span></div>
+            <h3>Primer Libertador de América</h3>
+            <p>Gracias a la investigación histórica de Vicente Riva Palacio, México reconoce a Gaspar Yanga como héroe nacional y «Primer Libertador de las Américas».</p>
+          </article>
+          <article class="bento-card reveal">
+            <div class="bento-top"><span class="bento-icon">📍</span><span class="bento-tag">1932</span></div>
+            <h3>Municipio de Yanga, Veracruz</h3>
+            <p>San Lorenzo de los Negros adopta oficialmente el nombre de <strong>Yanga</strong> en honor a su fundador y a su legado antiesclavista.</p>
+          </article>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ==================== 4. CONTINUACIÓN DEL LEGADO (3a, 4a y 5a FOTOS) ==================== -->
-  <section class="block block-alt" id="continuacion-legado">
+    <!-- ==================== 3. CONTINUACIÓN DEL LEGADO (3a, 4a y 5a FOTOS) ==================== -->
+    <section id="continuacion-legado" class="section">
+      <div class="container">
+        <div class="section-head-row reveal">
+          <div>
+            <span class="section-kicker">RAÍCES VIVAS Y DIPLOMACIA</span>
+            <h2>Continuación del Legado</h2>
+          </div>
+          <p class="section-sub">
+            Hoy el legado del Príncipe de Yanga se materializa en alianzas de justicia, diplomacia y trabajo comunitario.
+          </p>
+        </div>
+
+        <!-- 3a Foto Adjunta destacada -->
+        <div class="split-grid reveal" style="align-items:center;">
+          <div class="split-media">
+            <img src="assets/yanga/legado_tsj_veracruz.jpg" alt="Dra. Rosalba Hernández, Presidenta del Tribunal Superior de Justicia del Estado de Veracruz" />
+          </div>
+          <div class="split-content">
+            <span class="bento-tag">Encuentro Institucional · Veracruz</span>
+            <h3 style="font-size:1.6rem;font-weight:800;line-height:1.2;">Dra. Rosalba Hernández — Presidenta del Tribunal Superior de Justicia del Estado de Veracruz</h3>
+            <p>
+              Continuando la lucha histórica de Gaspar Yanga por la justicia y la defensa de la tierra en Veracruz, <strong>Gaspar Yanga Fundación, A.C.</strong> fortalece alianzas institucionales que visibilizan los derechos humanos, culturales y patrimoniales de las comunidades afromexicanas e indígenas.
+            </p>
+            <p>
+              Cada encuentro ante instituciones de justicia y relaciones exteriores abre puertas concretas para acercar defensa legal, salud, educación y reconocimiento a las familias que históricamente han sido olvidadas.
+            </p>
+            <a href="#proyectos" class="btn btn-white">Ver proyectos activos →</a>
+          </div>
+        </div>
+
+        <!-- 4a y 5a Fotos Adjuntas -->
+        <div class="legacy-subgrid">
+          <article class="media-card reveal">
+            <img src="assets/yanga/legado_sre_subsecretario.png" alt="Lic. Jorge A. Delgado Sumano, Subsecretario de Relaciones Exteriores, Dirección General para África, Asia Central y Medio Oriente" />
+            <div class="media-card-body">
+              <h4>Lic. Jorge A. Delgado Sumano</h4>
+              <p>Subsecretario de Relaciones Exteriores — Dirección General para África, Asia Central y Medio Oriente. Fortaleciendo el puente histórico y cultural entre África y México.</p>
+            </div>
+          </article>
+          <article class="media-card reveal">
+            <img src="assets/yanga/legado_sre_instalaciones.png" alt="Instalaciones de la Secretaría de Relaciones Exteriores en México" />
+            <div class="media-card-body">
+              <h4>Secretaría de Relaciones Exteriores en México</h4>
+              <p>Diálogo diplomático y cooperación internacional para honrar la memoria africana en México e impulsar proyectos de bienestar comunitario.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. VISIÓN Y MISIÓN (#mision) ==================== -->
+    <section id="mision" class="section section-surface">
+      <div class="container">
+        <div class="section-head-row reveal">
+          <div>
+            <span class="section-kicker">FILOSOFÍA INSTITUCIONAL</span>
+            <h2>Nuestra Visión y Misión</h2>
+          </div>
+          <p class="section-sub">Trabajamos con pasión, corazón y voluntad para generar impacto que permanezca en el tiempo.</p>
+        </div>
+
+        <div class="action-hub">
+          <article class="pro-panel reveal">
+            <h3>Nuestra Misión</h3>
+            <p>
+              <strong>Gaspar Yanga Fundación, A.C.</strong> es una organización comprometida con el fortalecimiento de las comunidades afrodescendientes e indígenas, trabajando para acercar educación, oportunidades, recursos y acompañamiento a personas y familias que enfrentan condiciones de vulnerabilidad.
+            </p>
+            <p>
+              Nuestra labor nace de una convicción: <em>las comunidades no necesitan solamente ayuda; necesitan oportunidades para construir un mejor futuro</em>, respetando siempre su identidad, cultura, conocimientos y tradiciones.
+            </p>
+            <div class="quote-highlight">
+              “Queremos enseñar a pescar y no solamente entregar el pescado.”
+            </div>
+            <p style="margin-top:0.9rem;">
+              Ayudar no significa únicamente resolver una necesidad por un día: significa brindar conocimientos, herramientas y oportunidades para que cada persona alcance un futuro con bienestar y dignidad.
+            </p>
+          </article>
+
+          <article class="pro-panel reveal">
+            <h3>Nuestra Visión</h3>
+            <p>
+              Consolidarnos como una fundación referente en México y América Latina en la preservación de la memoria del <strong>Príncipe Gaspar Yanga</strong> y en el desarrollo sostenible de comunidades afrodescendientes e indígenas.
+            </p>
+            <p>
+              Visualizamos una sociedad libre de racismo, desigualdad y exclusión, donde cada niña, niño y familia cuente con <strong>salud digna, tierra protegida, educación y oportunidades productivas</strong> duraderas.
+            </p>
+            <div class="metrics-strip">
+              <div><strong>Salud</strong><span>Consultas y oftalmología</span></div>
+              <div><strong>Tierra</strong><span>Defensa jurídica y campo</span></div>
+              <div><strong>Memoria</strong><span>Identidad afromexicana</span></div>
+            </div>
+            <p>
+              Caminando juntos entre ciudadanía, comunidades e instituciones transformamos el legado de libertad de 1609 en esperanza real para las nuevas generaciones.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. PROYECTOS ==================== -->
+    <section id="proyectos" class="section">
+      <div class="container">
+        <div class="section-head-row reveal">
+          <div>
+            <span class="section-kicker">NUESTROS EJES EN TERRITORIO</span>
+            <h2>Proyectos de la Fundación</h2>
+          </div>
+          <p class="section-sub">Iniciativas reales en defensa legal, salud visual, educación y respaldo a pequeños campesinos.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card reveal">
+            <div class="bento-top"><span class="bento-icon">⚖️</span><span class="bento-tag">Tierra &amp; Ley</span></div>
+            <h3>Asesoría Jurídica</h3>
+            <p>Acompañamiento legal junto al <strong>Lic. Sergio</strong> para resolver casos ante la corte en defensa de terrenos familiares y derechos comunitarios.</p>
+          </article>
+          <article class="bento-card reveal">
+            <div class="bento-top"><span class="bento-icon">🩺</span><span class="bento-tag">Salud</span></div>
+            <h3>Apoyo de Oftalmología</h3>
+            <p>Consultas médicas y atención visual gratuita junto a especialistas solidarios como la <strong>Dra. Adelaide</strong> atendiendo pacientes en territorio.</p>
+          </article>
+          <article class="bento-card reveal">
+            <div class="bento-top"><span class="bento-icon">📚</span><span class="bento-tag">Educación</span></div>
+            <h3>Niñez y Educación</h3>
+            <p>Materiales escolares y formación para que niñas y niños tengan herramientas y se conviertan en los líderes del futuro.</p>
+          </article>
+          <article class="bento-card reveal">
+            <div class="bento-top"><span class="bento-icon">🌱</span><span class="bento-tag">Campo</span></div>
+            <h3>Pequeños Campesinos</h3>
+            <p>Entrega de materiales y herramientas agrícolas que fortalecen la economía familiar y honran el legado de tierra libre.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. ¿QUIÉNES SOMOS? ==================== -->
+    <section id="quienes-somos" class="section section-surface">
+      <div class="container">
+        <div class="section-head-row reveal">
+          <div>
+            <span class="section-kicker">IDENTIDAD Y PROPÓSITO</span>
+            <h2>¿Quiénes Somos y Qué Buscamos?</h2>
+          </div>
+          <p class="section-sub">Una organización civil sin fines de lucro comprometida con la igualdad y la solidaridad.</p>
+        </div>
+
+        <div class="pro-panel reveal">
+          <p>
+            Somos una <strong>organización sin fines de lucro</strong> cuya finalidad es eliminar la desigualdad social, promoviendo la igualdad entre personas de diferentes nacionalidades y tonos de piel, disminuyendo el racismo y toda forma de exclusión o esclavitud.
+          </p>
+          <p>
+            La mayor prioridad de <strong>Gaspar Yanga Fundación, A.C.</strong> es promover iniciativas efectivas para ayudar a las zonas que más lo necesitan. Los niños tienen mucho que ofrecer al mundo: creemos en el poder que poseen y sabemos que darán forma a las generaciones venideras si les brindamos el apoyo necesario para convertirse en los líderes del futuro.
+          </p>
+          <p>
+            Combatir la desigualdad y el hambre no es un reto imposible: <strong>es tiempo de actuar</strong>. Todas las manos suman, todas cuentan y todas pueden ayudar. Nos inspira la historia de lucha, resistencia y libertad que representa Gaspar Yanga; buscamos sembrar oportunidades, compartir conocimientos y caminar juntos para llegar mucho más lejos.
+          </p>
+          <div class="quote-highlight" style="margin-top:1rem;">
+            ❤️ Nuestra meta es clara: que ninguna comunidad sea olvidada y que cada apoyo se transforme en una nueva oportunidad. Entre todos podemos hacer un cambio, transformar vidas y construir un futuro con dignidad y esperanza.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. DONACIÓN ==================== -->
+    <section id="donacion" class="section">
+      <div class="container">
+        <div class="section-head-row reveal">
+          <div>
+            <span class="section-kicker">SÚMATE HOY</span>
+            <h2>Donaciones · Tu Solidaridad Cambia Vidas</h2>
+          </div>
+          <p class="section-sub">Cada aportación económica, en especie o en voluntariado llega directamente a las familias.</p>
+        </div>
+
+        <div class="action-hub">
+          <!-- Panel Izquierdo: Formas de apoyar + Selector interactivo -->
+          <div class="pro-panel reveal">
+            <h3>Elige cómo apoyar</h3>
+            <p class="panel-desc">Puedes sumarte de múltiples maneras o seleccionar un monto de referencia para tu transferencia.</p>
+
+            <ul class="check-list">
+              <li>💰 Donaciones económicas, de acuerdo con tus posibilidades.</li>
+              <li>👕 Ropa y artículos en buen estado para quienes los necesiten.</li>
+              <li>📚 Materiales escolares y apoyo para la educación.</li>
+              <li>🌱 Materiales o herramientas para pequeños campesinos.</li>
+              <li>🩺 Colaboraciones médicas para consultas gratuitas.</li>
+              <li>🤝 Voluntariado: tu tiempo, conocimientos o trabajo.</li>
+            </ul>
+
+            <div class="freq-group" role="group" aria-label="Frecuencia de donación">
+              <button type="button" class="freq-btn active" data-freq="Única">Única</button>
+              <button type="button" class="freq-btn" data-freq="Mensual">Mensual</button>
+              <button type="button" class="freq-btn" data-freq="Anual">Anual</button>
+            </div>
+            <div class="amount-options" role="group" aria-label="Montos de donación">
+              <button type="button" class="amount-btn active" data-amount="200">$200 MXN</button>
+              <button type="button" class="amount-btn" data-amount="500">$500 MXN</button>
+              <button type="button" class="amount-btn" data-amount="1000">$1,000 MXN</button>
+              <button type="button" class="amount-btn" data-amount="2500">$2,500 MXN</button>
+            </div>
+            <p class="selected-summary">
+              Aportación <strong id="selected-freq">Única</strong>: <strong id="selected-amount" style="color:var(--primary);">$200 MXN</strong>
+            </p>
+            <a id="donate-wa-btn" href="https://wa.me/525514010855?text=Hola%2C%20deseo%20realizar%20una%20donaci%C3%B3n%20%C3%9Anica%20de%20%24200%20MXN%20a%20Gaspar%20Yanga%20Fundaci%C3%B3n%2C%20A.C." target="_blank" rel="noopener" class="btn btn-primary btn-full">Confirmar apoyo por WhatsApp →</a>
+          </div>
+
+          <!-- Panel Derecho: Datos Bancarios Oficiales BBVA Bancomer -->
+          <div class="pro-panel reveal">
+            <h3>Datos Bancarios Oficiales</h3>
+            <p class="panel-desc">Transferencias SPEI nacionales o transferencias internacionales a nombre de <strong>Gaspar Yanga Fundación, A.C.</strong></p>
+
+            <div class="bank-row">
+              <span style="color:var(--muted);">Banco</span>
+              <span class="bank-val">BBVA / BANCOMER</span>
+            </div>
+            <div class="bank-row">
+              <span style="color:var(--muted);">Cuenta</span>
+              <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="bank-val">0124059395</span>
+                <button type="button" class="copy-btn" onclick="copyText('0124059395', this)">Copiar</button>
+              </div>
+            </div>
+            <div class="bank-row">
+              <span style="color:var(--muted);">CLABE Interbancaria</span>
+              <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="bank-val">012905001240593951</span>
+                <button type="button" class="copy-btn" onclick="copyText('012905001240593951', this)">Copiar</button>
+              </div>
+            </div>
+            <div class="bank-row" style="border-bottom:0;">
+              <span style="color:var(--muted);">Código SWIFT</span>
+              <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="bank-val">BCMRMXMMPYM</span>
+                <button type="button" class="copy-btn" onclick="copyText('BCMRMXMMPYM', this)">Copiar</button>
+              </div>
+            </div>
+
+            <div class="quote-highlight" style="margin-top:1.4rem;">
+              Envía tu comprobante o coordina entrega en especie al <strong>+52 55 1401 0855</strong> o a <strong>gasparyangafundacion23@gmail.com</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 8. CONTACTO Y FOOTER MULTI-COLUMNA ==================== -->
+  <footer id="contacto" class="site-footer">
     <div class="container">
-      <div class="section-head">
-        <span class="section-eyebrow">Puentes Institucionales y Raíces Vivas</span>
-        <h2 class="section-title">Continuación del Legado</h2>
-        <p class="section-desc">
-          La historia del Príncipe de Yanga no terminó en el siglo XVII: hoy continúa viva a través del trabajo comunitario, jurídico, cultural y diplomático de <strong>Gaspar Yanga Fundación, A.C.</strong>
-        </p>
-      </div>
-
-      <!-- 3a Foto Adjunta destacada abriendo la Continuación del Legado -->
-      <div class="legacy-featured">
-        <img src="assets/yanga/legado_tsj_veracruz.jpg" alt="Dra. Rosalba Hernández, Presidenta del Tribunal Superior de Justicia del Estado de Veracruz, junto a Gaspar Yanga Fundación, A.C.">
+      <div class="footer-top">
         <div>
-          <span class="legacy-caption-tag">Encuentro Institucional · Veracruz</span>
-          <h3 style="font-family:var(--font-display);font-size:1.65rem;color:var(--indigo);text-transform:uppercase;margin-bottom:10px;">
-            Dra. Rosalba Hernández — Presidenta del Tribunal Superior de Justicia del Estado de Veracruz
-          </h3>
-          <p style="margin-bottom:14px;">
-            Continuando la lucha histórica de Gaspar Yanga por la justicia y la defensa de la tierra en Veracruz, la Fundación fortalece alianzas institucionales que visibilizan los derechos humanos, culturales y patrimoniales de las comunidades afromexicanas e indígenas.
+          <a href="#inicio" class="brand">
+            <img src="assets/yanga/favicon.svg" alt="Emblema Gaspar Yanga" class="brand-logo" />
+            <span>Gaspar Yanga <strong>Fundación, A.C.</strong></span>
+          </a>
+          <p class="footer-tagline">
+            Salud, Tierra y Memoria del Legado del Príncipe de Yanga. Organización civil mexicana sin fines de lucro dedicada a las comunidades afrodescendientes e indígenas.
           </p>
-          <p style="color:var(--muted);">
-            Cada encuentro ante instituciones de justicia y diplomacia abre puertas concretas para llevar acompañamiento legal, salud, educación y reconocimiento a las familias que históricamente han sido olvidadas.
-          </p>
+        </div>
+
+        <div class="footer-links-col">
+          <h4>Navegación</h4>
+          <a href="#historia-yanga">Historia del Príncipe de Yanga</a>
+          <a href="#continuacion-legado">Continuación del Legado</a>
+          <a href="#mision">Visión y Misión</a>
+          <a href="#proyectos">Proyectos</a>
+          <a href="#quienes-somos">¿Quiénes Somos?</a>
+          <a href="#donacion">Donación</a>
+        </div>
+
+        <div class="footer-contact-card">
+          <h4>Contacto Directo y Redes</h4>
+          <a href="tel:+525514010855" class="contact-item">
+            <span class="c-icon">📞</span><span>Teléfono: +52 55 1401 0855</span>
+          </a>
+          <a href="https://wa.me/525514010855" target="_blank" rel="noopener" class="contact-item">
+            <span class="c-icon">💬</span><span>WhatsApp Directo: 55 1401 0855</span>
+          </a>
+          <a href="mailto:gasparyangafundacion23@gmail.com" class="contact-item">
+            <span class="c-icon">✉</span><span>gasparyangafundacion23@gmail.com</span>
+          </a>
+          <a href="https://www.facebook.com/profile.php?id=100089669988037" target="_blank" rel="noopener" class="contact-item">
+            <span class="c-icon">f</span><span>Facebook Oficial</span>
+          </a>
+          <a href="https://www.instagram.com/gasparyangafundacion" target="_blank" rel="noopener" class="contact-item">
+            <span class="c-icon">📷</span><span>Instagram: @gasparyangafundacion</span>
+          </a>
+          <a href="https://www.youtube.com/@gasparyangafundacion_a.c./featured" target="_blank" rel="noopener" class="contact-item">
+            <span class="c-icon">▶</span><span>YouTube · TikTok Oficial</span>
+          </a>
         </div>
       </div>
 
-      <!-- 4a y 5a Fotos Adjuntas: Relaciones Exteriores / Puente África - México -->
-      <div class="legacy-gallery">
-        <article class="legacy-card">
-          <img src="assets/yanga/legado_sre_subsecretario.png" alt="Lic. Jorge A. Delgado Sumano, Subsecretario de Relaciones Exteriores, Dirección General para África, Asia Central y Medio Oriente">
-          <div class="legacy-card-body">
-            <h4>Lic. Jorge A. Delgado Sumano</h4>
-            <p>Subsecretario de Relaciones Exteriores — Dirección General para África, Asia Central y Medio Oriente. Fortaleciendo el vínculo cultural e histórico entre África y México.</p>
-          </div>
-        </article>
-        <article class="legacy-card">
-          <img src="assets/yanga/legado_sre_instalaciones.png" alt="Instalaciones de la Secretaría de Relaciones Exteriores en México">
-          <div class="legacy-card-body">
-            <h4>Secretaría de Relaciones Exteriores en México</h4>
-            <p>Representación diplomática y diálogo de hermandad con delegaciones internacionales para honrar las raíces africanas y promover proyectos de cooperación social.</p>
-          </div>
-        </article>
+      <div class="footer-bottom">
+        <p>© 2026 Gaspar Yanga Fundación, A.C. Todos los derechos reservados.</p>
+        <p>HTML5 • CSS3/4 • Vanilla JavaScript</p>
       </div>
     </div>
-  </section>
-
-  <!-- ==================== 5. VISIÓN Y MISIÓN ==================== -->
-  <section class="block" id="vision-mision">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-eyebrow">Filosofía Institucional</span>
-        <h2 class="section-title">Nuestra Visión y Misión</h2>
-      </div>
-
-      <div class="vm-grid">
-        <article class="vm-card">
-          <h3>Nuestra Misión</h3>
-          <p>
-            <strong>Gaspar Yanga Fundación, A.C.</strong> es una organización comprometida con el fortalecimiento de las comunidades afrodescendientes e indígenas, trabajando para acercar educación, oportunidades, recursos y acompañamiento a personas y familias que enfrentan condiciones de vulnerabilidad.
-          </p>
-          <p>
-            Nuestra labor nace de una convicción: <em>las comunidades no necesitan solamente ayuda; necesitan oportunidades para construir un mejor futuro.</em> Trabajamos de manera cercana, escuchando sus necesidades y buscando soluciones que respeten su identidad, su cultura, sus conocimientos y sus tradiciones.
-          </p>
-          <div class="proverb-box">
-            “Queremos enseñar a pescar y no solamente entregar el pescado.”
-          </div>
-          <p>
-            Porque ayudar no significa únicamente resolver una necesidad por un día; significa brindar conocimientos, herramientas y oportunidades para que las personas puedan construir sus propias soluciones y alcanzar un futuro con mayor bienestar y dignidad.
-          </p>
-        </article>
-
-        <article class="vm-card">
-          <h3>Nuestra Visión</h3>
-          <p>
-            Ser una fundación referente en México y América Latina en la preservación de la memoria histórica del <strong>Príncipe Gaspar Yanga</strong> y en la transformación sostenible de las comunidades afrodescendientes e indígenas.
-          </p>
-          <p>
-            Visualizamos una sociedad libre de racismo, desigualdad y exclusión, donde cada niña, niño y familia cuente con acceso real a <strong>salud digna, tierra protegida, educación de calidad y oportunidades productivas</strong> que permanezcan en el tiempo.
-          </p>
-          <p>
-            Aspiramos a consolidar una red solidaria de alianzas ciudadanas, comunitarias e internacionales que demuestre que cuando caminamos juntos podemos erradicar el olvido y convertir el legado de libertad de Yanga en bienestar tangible para las próximas generaciones.
-          </p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 6. ¿QUIÉNES SOMOS? ==================== -->
-  <section class="block block-alt" id="quienes-somos">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-eyebrow">Identidad y Propósito</span>
-        <h2 class="section-title">¿Quiénes Somos y Qué Buscamos?</h2>
-      </div>
-
-      <div class="about-panel">
-        <p>
-          Somos una <strong>organización sin fines de lucro</strong> cuya finalidad es eliminar la desigualdad social en nuestra sociedad, promoviendo la igualdad entre personas de diferentes nacionalidades y tonos de piel, combatiendo el racismo y toda forma de exclusión o esclavitud moderna.
-        </p>
-        <p>
-          La mayor prioridad de <strong>Gaspar Yanga Fundación, A.C.</strong> es promover iniciativas efectivas para ayudar a las zonas que más lo necesitan. Los niños tienen mucho que ofrecer al mundo: creemos en el poder que poseen y sabemos que darán forma a las generaciones venideras si les brindamos el apoyo necesario para convertirse en los líderes del futuro.
-        </p>
-        <p>
-          Combatir la desigualdad y el hambre no es un reto imposible. <strong>Es tiempo de actuar.</strong> Todas las manos suman, todas cuentan y todas pueden ayudar. Nos inspira la historia de lucha, resistencia y libertad que representa Gaspar Yanga; esa misma fuerza nos impulsa a escuchar a nuestra gente, apoyar la educación, fortalecer a las familias, preservar nuestras raíces afromexicanas e indígenas e impulsar proyectos comunitarios con alianzas solidarias.
-        </p>
-        <div class="about-closing">
-          ❤️ Nuestra meta es clara: que ninguna comunidad sea olvidada y que cada apoyo se transforme en una nueva oportunidad. Entre todos podemos hacer un cambio, transformar vidas y construir un futuro con dignidad y esperanza.
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 7. PROYECTOS ==================== -->
-  <section class="block" id="proyectos">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-eyebrow">Acciones en Territorio</span>
-        <h2 class="section-title">Nuestros Proyectos</h2>
-        <p class="section-desc">
-          Cada proyecto refleja nuestro compromiso de servir con pasión, corazón y voluntad en salud, justicia, tierra y educación.
-        </p>
-      </div>
-
-      <div class="projects-grid">
-        <article class="proj-card">
-          <div class="proj-icon">⚖️</div>
-          <h3>Defensa Jurídica y Tierra</h3>
-          <p>Acompañamiento legal comunitario —como el trabajo junto al <strong>Lic. Sergio</strong>— para resolver casos ante la corte en defensa de terrenos familiares y derechos patrimoniales.</p>
-        </article>
-        <article class="proj-card">
-          <div class="proj-icon">🩺</div>
-          <h3>Salud y Oftalmología</h3>
-          <p>Jornadas de atención médica y apoyo oftalmológico encabezadas por profesionales solidarios como la <strong>Dra. Adelaide</strong>, acercando consultas gratuitas a pacientes de comunidades vulnerables.</p>
-        </article>
-        <article class="proj-card">
-          <div class="proj-icon">📚</div>
-          <h3>Educación y Niñez</h3>
-          <p>Entrega de materiales escolares, acompañamiento educativo y formación de herramientas para que niñas y niños se conviertan en líderes de sus propias comunidades.</p>
-        </article>
-        <article class="proj-card">
-          <div class="proj-icon">🌱</div>
-          <h3>Campo y Pequeños Productores</h3>
-          <p>Impulso con materiales y herramientas para pequeños campesinos, honrando el pilar de <strong>Tierra</strong> y promoviendo autosuficiencia alimentaria duradera.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 8. SECCIÓN DE DONACIÓN ==================== -->
-  <section class="block block-indigo" id="donacion">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-eyebrow" style="color:var(--terra-soft);">Súmate al Cambio</span>
-        <h2 class="section-title">Donaciones · Tu Apoyo Transforma Vidas</h2>
-        <p class="section-desc">
-          En Gaspar Yanga Fundación, A.C. creemos que los grandes cambios comienzan con pequeños actos de solidaridad. Para continuar esta labor necesitamos de todos ustedes.
-        </p>
-      </div>
-
-      <div class="donate-grid">
-        <div>
-          <h3 style="font-family:var(--font-display);font-size:1.35rem;text-transform:uppercase;color:var(--cream);">¿Cómo puedes apoyarnos?</h3>
-          <ul class="ways-list">
-            <li>💰 <strong>Donaciones económicas</strong>, de acuerdo con tus posibilidades.</li>
-            <li>👕 <strong>Ropa y artículos en buen estado</strong> para familias que lo necesiten.</li>
-            <li>📚 <strong>Materiales y apoyo para la educación</strong> de niñas y niños.</li>
-            <li>🌱 <strong>Materiales o herramientas</strong> para apoyar a pequeños campesinos.</li>
-            <li>🩺 <strong>Colaboraciones médicas</strong> para acercar consultas y servicios gratuitos.</li>
-            <li>🤝 <strong>Voluntariado:</strong> tu tiempo, conocimientos o trabajo también cambian vidas.</li>
-          </ul>
-        </div>
-
-        <div class="bank-card">
-          <h3>Datos Bancarios Oficiales</h3>
-          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">
-            Transferencias nacionales (SPEI) e internacionales a nombre de <strong>Gaspar Yanga Fundación, A.C.</strong>
-          </p>
-          <div class="bank-row">
-            <span>Banco</span>
-            <span class="bank-val">BBVA / BANCOMER</span>
-          </div>
-          <div class="bank-row">
-            <span>Cuenta</span>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span class="bank-val" id="valCuenta">0124059395</span>
-              <button class="copy-btn" onclick="copyText('0124059395', this)">Copiar</button>
-            </div>
-          </div>
-          <div class="bank-row">
-            <span>CLABE Interbancaria</span>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span class="bank-val" id="valClabe">012905001240593951</span>
-              <button class="copy-btn" onclick="copyText('012905001240593951', this)">Copiar</button>
-            </div>
-          </div>
-          <div class="bank-row" style="border-bottom:0;">
-            <span>Código SWIFT</span>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span class="bank-val" id="valSwift">BCMRMXMMPYM</span>
-              <button class="copy-btn" onclick="copyText('BCMRMXMMPYM', this)">Copiar</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 9. CONTACTO ==================== -->
-  <section class="block" id="contacto">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-eyebrow">Comunícate con Nosotros</span>
-        <h2 class="section-title">Contáctanos</h2>
-        <p class="section-desc">¿Deseas colaborar, donar en especie o sumarte como voluntario? Escríbenos o llámanos directamente.</p>
-      </div>
-
-      <div class="contact-grid">
-        <div class="contact-card">
-          <h4>Teléfono / WhatsApp</h4>
-          <a href="tel:+525514010855">+52 55 1401 0855</a>
-          <div style="margin-top:8px;">
-            <a href="https://wa.me/525514010855" target="_blank" rel="noopener" class="social-pill" style="background:#16A34A;">Enviar WhatsApp</a>
-          </div>
-        </div>
-        <div class="contact-card">
-          <h4>Correo Electrónico</h4>
-          <a href="mailto:gasparyangafundacion23@gmail.com">gasparyangafundacion23@gmail.com</a>
-        </div>
-        <div class="contact-card">
-          <h4>Redes Sociales Oficiales</h4>
-          <div class="social-row">
-            <a href="https://www.facebook.com/profile.php?id=100089669988037" target="_blank" rel="noopener" class="social-pill">Facebook</a>
-            <a href="https://www.instagram.com/gasparyangafundacion" target="_blank" rel="noopener" class="social-pill">Instagram</a>
-            <a href="https://www.youtube.com/@gasparyangafundacion_a.c./featured" target="_blank" rel="noopener" class="social-pill">YouTube</a>
-            <a href="https://www.tiktok.com/@user819658477452" target="_blank" rel="noopener" class="social-pill">TikTok</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <footer class="site-footer">
-    <strong>Gaspar Yanga Fundación, A.C.</strong> · Salud, Tierra y Memoria del Legado del Príncipe de Yanga · México
   </footer>
 
-  <!-- Barra rápida móvil (igual que gasparyangafundacion.mx en móvil) -->
-  <nav class="mobile-quickbar" aria-label="Accesos rápidos móviles">
-    <a href="tel:+525514010855"><span>📞</span><span>Phone</span></a>
-    <a href="mailto:gasparyangafundacion23@gmail.com"><span>✉️</span><span>Email</span></a>
-    <a href="https://www.facebook.com/profile.php?id=100089669988037" target="_blank" rel="noopener"><span>📘</span><span>Facebook</span></a>
-    <a href="https://www.instagram.com/gasparyangafundacion" target="_blank" rel="noopener"><span>📷</span><span>Instagram</span></a>
-    <a href="https://wa.me/525514010855" target="_blank" rel="noopener"><span>💬</span><span>Chat</span></a>
-  </nav>
+  <!-- Botón Flotante WhatsApp -->
+  <a href="https://wa.me/525514010855" class="whatsapp-float" target="_blank" rel="noopener" aria-label="WhatsApp 55 1401 0855" title="WhatsApp: 55 1401 0855">
+    <svg viewBox="0 0 32 32" width="28" height="28" fill="#ffffff" aria-hidden="true">
+      <path d="M16 3C8.82 3 3 8.82 3 16c0 2.3.6 4.54 1.74 6.52L3 29l6.65-1.74A12.93 12.93 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm6.38 18.43c-.27.76-1.56 1.45-2.16 1.54-.55.08-1.25.12-2.02-.13-.47-.15-1.07-.35-1.84-.68-3.24-1.4-5.35-4.66-5.51-4.88-.16-.21-1.31-1.74-1.31-3.32 0-1.58.83-2.36 1.12-2.68.3-.32.65-.4.87-.4h.62c.2 0 .47-.08.73.56.27.65.91 2.23.99 2.39.08.16.13.35.03.56-.11.22-.16.35-.32.54-.16.19-.34.42-.48.56-.16.16-.33.34-.14.66.19.32.84 1.39 1.81 2.25 1.24 1.11 2.29 1.45 2.61 1.61.32.16.51.14.7-.08.19-.22.81-.94 1.03-1.27.22-.32.43-.27.73-.16.3.11 1.89.89 2.21 1.05.32.16.54.24.62.38.08.13.08.78-.19 1.54z" />
+    </svg>
+  </a>
 
 <script>
-  // Menú Hamburguesa Responsive
-  const btn = document.getElementById("hamburgerBtn");
+  // 1. Menú Hamburguesa Responsive
+  const hamburgerBtn = document.getElementById("hamburgerBtn");
   const drawer = document.getElementById("mobileDrawer");
   const backdrop = document.getElementById("drawerBackdrop");
-  const closeBtn = document.getElementById("drawerClose");
+  const drawerClose = document.getElementById("drawerClose");
 
   function setDrawer(open) {
-    btn.classList.toggle("open", open);
-    btn.setAttribute("aria-expanded", String(open));
+    hamburgerBtn.setAttribute("aria-expanded", String(open));
     drawer.classList.toggle("open", open);
     backdrop.classList.toggle("open", open);
   }
-  btn.addEventListener("click", () => setDrawer(!drawer.classList.contains("open")));
-  closeBtn.addEventListener("click", () => setDrawer(false));
+  hamburgerBtn.addEventListener("click", () => setDrawer(!drawer.classList.contains("open")));
+  drawerClose.addEventListener("click", () => setDrawer(false));
   backdrop.addEventListener("click", () => setDrawer(false));
   document.querySelectorAll(".drawer-link").forEach(a => a.addEventListener("click", () => setDrawer(false)));
   window.addEventListener("keydown", e => { if (e.key === "Escape") setDrawer(false); });
 
-  // Botón copiar datos bancarios
+  // 2. Hero Widget Tabs & Quick Amounts
+  let currentFreq = "Única";
+  let currentAmount = "200";
+
+  function syncDonationUI() {
+    document.getElementById("selected-freq").textContent = currentFreq;
+    document.getElementById("selected-amount").textContent = `$${Number(currentAmount).toLocaleString("es-MX")} MXN`;
+    document.getElementById("hero-donate-go").textContent = `Continuar con $${Number(currentAmount).toLocaleString("es-MX")} MXN →`;
+    const msg = encodeURIComponent(`Hola, deseo realizar una donación ${currentFreq} de $${currentAmount} MXN a Gaspar Yanga Fundación, A.C.`);
+    document.getElementById("donate-wa-btn").href = `https://wa.me/525514010855?text=${msg}`;
+  }
+
+  document.querySelectorAll(".widget-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".widget-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".widget-panel").forEach(p => p.classList.remove("active"));
+      tab.classList.add("active");
+      document.getElementById("panel-" + tab.dataset.tab)?.classList.add("active");
+    });
+  });
+
+  document.querySelectorAll(".pill-opt").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentAmount = btn.dataset.quick;
+      document.querySelectorAll(".pill-opt").forEach(b => b.classList.toggle("active", b.dataset.quick === currentAmount));
+      document.querySelectorAll(".amount-btn").forEach(b => b.classList.toggle("active", b.dataset.amount === currentAmount));
+      syncDonationUI();
+    });
+  });
+
+  document.querySelectorAll(".freq-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentFreq = btn.dataset.freq;
+      document.querySelectorAll(".freq-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      syncDonationUI();
+    });
+  });
+
+  document.querySelectorAll(".amount-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentAmount = btn.dataset.amount;
+      document.querySelectorAll(".amount-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".pill-opt").forEach(b => b.classList.toggle("active", b.dataset.quick === currentAmount));
+      syncDonationUI();
+    });
+  });
+
+  // 3. Copiar datos bancarios
   function copyText(text, el) {
     navigator.clipboard?.writeText(text).then(() => {
       const prev = el.textContent;
       el.textContent = "¡Copiado!";
       setTimeout(() => { el.textContent = prev; }, 1600);
     }).catch(() => {});
+  }
+
+  // 4. Animaciones Reveal al hacer scroll (IntersectionObserver)
+  const reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => io.observe(el));
+  } else {
+    reveals.forEach(el => el.classList.add("is-visible"));
   }
 </script>
 </body>

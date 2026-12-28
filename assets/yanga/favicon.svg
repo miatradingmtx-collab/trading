@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#151a24"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7cb68"/>
+      <stop offset="100%" stop-color="#c87d1e"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="url(#gold)" stroke-width="2.5" opacity="0.85"/>
+  <!-- Escudo / Emblema de Libertad Gaspar Yanga -->
+  <path d="M32 10 L50 18 V33 C50 44 42 51 32 55 C22 51 14 44 14 33 V18 Z" fill="rgba(229,169,60,0.12)" stroke="url(#gold)" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Sol naciente y lanza de libertad -->
+  <circle cx="32" cy="31" r="7" fill="url(#gold)"/>
+  <path d="M32 17 V21 M22 25 L25 27 M42 25 L39 27" stroke="#f7cb68" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M21 43 L43 21 M43 21 H36 M43 21 V28" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
